@@ -32,6 +32,43 @@ namespace SimpleGoodsDAL.Data
                 .HasOne(ur => ur.Role)
                 .WithMany(r => r.UserRoles)
                 .HasForeignKey(ur => ur.RoleId);
+
+            modelBuilder.Entity<Role>().HasData(
+                new Role { RoleId = 1, RoleName = "Admin" },
+                new Role { RoleId = 2, RoleName = "Employee" },
+                new Role { RoleId = 3, RoleName = "Customer" }
+            );
+
+            modelBuilder.Entity<User>().HasData(
+    new User
+    {
+        UserId = 10,
+        UserName = "Admin",
+        EmailAddress = "admin@gmail.com",
+        Password = "admin123"
+    },
+    new User
+    {
+        UserId = 11,
+        UserName = "Employee",
+        EmailAddress = "employee@gmail.com",
+        Password = "employee123"
+    },
+    new User
+    {
+        UserId = 12,
+        UserName = "Customer",
+        EmailAddress = "customer@gmail.com",
+        Password = "customer123"
+    }
+);
+
+            modelBuilder.Entity<UserRole>().HasData(
+                new UserRole { UserId = 10, RoleId = 1 },
+                new UserRole { UserId = 11, RoleId = 2 },
+                new UserRole { UserId = 12, RoleId = 3 }
+            );
+
         }
 
 

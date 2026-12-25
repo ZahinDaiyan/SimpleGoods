@@ -69,6 +69,10 @@ namespace SimpleGoodsBAL.Repository
             if (role == null)
                 return false;
 
+            var nameTaken = _dbContext.Roles.Any(x => x.RoleId != id && x.RoleName == dto.RoleName);
+            if (nameTaken)
+                return false;
+
             role.RoleName = dto.RoleName;
             _dbContext.SaveChanges();
             return true;
@@ -80,7 +84,11 @@ namespace SimpleGoodsBAL.Repository
             if (role == null)
                 return false;
 
-            _dbContext.Remove(role);
+            var inUse = _dbContext.UserRoles.Any(x => x.RoleId == id);
+            if (inUse)
+                return false;
+
+            _dbContext.Roles.Remove(role);
             _dbContext.SaveChanges();
             return true;
         }

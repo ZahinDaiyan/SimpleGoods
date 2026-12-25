@@ -36,6 +36,23 @@ namespace SimpleGoodsDAL.Migrations
                     b.HasKey("RoleId");
 
                     b.ToTable("Roles");
+
+                    b.HasData(
+                        new
+                        {
+                            RoleId = 1,
+                            RoleName = "Admin"
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            RoleName = "Employee"
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            RoleName = "Customer"
+                        });
                 });
 
             modelBuilder.Entity("SimpleGoodsDAL.Models.User", b =>
@@ -62,6 +79,29 @@ namespace SimpleGoodsDAL.Migrations
                     b.HasKey("UserId");
 
                     b.ToTable("Users");
+
+                    b.HasData(
+                        new
+                        {
+                            UserId = 10,
+                            EmailAddress = "admin@gmail.com",
+                            Password = "admin123",
+                            UserName = "Admin"
+                        },
+                        new
+                        {
+                            UserId = 11,
+                            EmailAddress = "employee@gmail.com",
+                            Password = "employee123",
+                            UserName = "Employee"
+                        },
+                        new
+                        {
+                            UserId = 12,
+                            EmailAddress = "customer@gmail.com",
+                            Password = "customer123",
+                            UserName = "Customer"
+                        });
                 });
 
             modelBuilder.Entity("SimpleGoodsDAL.Models.UserRole", b =>
@@ -77,6 +117,23 @@ namespace SimpleGoodsDAL.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("UserRoles");
+
+                    b.HasData(
+                        new
+                        {
+                            UserId = 10,
+                            RoleId = 1
+                        },
+                        new
+                        {
+                            UserId = 11,
+                            RoleId = 2
+                        },
+                        new
+                        {
+                            UserId = 12,
+                            RoleId = 3
+                        });
                 });
 
             modelBuilder.Entity("SimpleGoodsDAL.Models.UserRole", b =>

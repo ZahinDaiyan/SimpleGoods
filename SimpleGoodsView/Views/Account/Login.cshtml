@@ -1,0 +1,32 @@
+﻿@model SimpleGoodsView.Models.LoginViewModel
+
+@{
+  ViewData["Title"] = "Login";
+}
+
+<h2>Login</h2>
+
+@if (ViewBag.Error != null)
+{
+  <div style="color: red;">@ViewBag.Error</div>
+}
+
+<form asp-action="Login" method="post">
+  <div>
+    <label asp-for="EmailAddress"></label>
+    <input asp-for="EmailAddress" />
+    <span asp-validation-for="EmailAddress"></span>
+  </div>
+
+  <div>
+    <label asp-for="Password"></label>
+    <input asp-for="Password" type="password" />
+    <span asp-validation-for="Password"></span>
+  </div>
+
+  <button type="submit">Login</button>
+</form>
+
+<p>
+  Need an account? <a asp-action="Register">Register</a>
+</p>

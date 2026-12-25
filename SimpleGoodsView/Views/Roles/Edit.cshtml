@@ -1,0 +1,26 @@
+﻿@model SimpleGoodsView.Models.CreateRoleViewModel
+
+@{
+  ViewData["Title"] = "Edit Role";
+  var roleId = ViewBag.RoleId;
+}
+
+<h2>Edit Role</h2>
+
+@if (ViewData["Error"] != null)
+{
+  <div style="color: red;">@ViewData["Error"]</div>
+}
+
+<form asp-action="Edit" asp-route-id="@roleId" method="post">
+  <div>
+    <label asp-for="RoleName"></label>
+    <input asp-for="RoleName" />
+    <span asp-validation-for="RoleName"></span>
+  </div>
+  <button type="submit">Save</button>
+</form>
+
+<p>
+  <a asp-action="Index">Back to List</a>
+</p>

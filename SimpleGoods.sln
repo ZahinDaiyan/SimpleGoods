@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.38010.16 d17.14
+VisualStudioVersion = 17.14.38010.16
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleGoodsAPI", "SimpleGoodsAPI\SimpleGoodsAPI.csproj", "{691BD127-B3AE-4D7F-9569-46DCEE09F527}"
 	ProjectSection(ProjectDependencies) = postProject
@@ -11,6 +11,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleGoodsDAL", "SimpleGoodsDAL\SimpleGoodsDAL.csproj", "{51C627EE-2CCD-4DC2-ADDB-1848357842F4}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleGoodsBAL", "SimpleGoodsBAL\SimpleGoodsBAL.csproj", "{AD4A5BF3-799F-423B-BF5A-C05B9605591D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleGoodsView", "SimpleGoodsView\SimpleGoodsView.csproj", "{D15569BF-F2A9-4941-8B69-1F54DDB0D9CE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -30,6 +32,10 @@ Global
 		{AD4A5BF3-799F-423B-BF5A-C05B9605591D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{AD4A5BF3-799F-423B-BF5A-C05B9605591D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{AD4A5BF3-799F-423B-BF5A-C05B9605591D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D15569BF-F2A9-4941-8B69-1F54DDB0D9CE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D15569BF-F2A9-4941-8B69-1F54DDB0D9CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D15569BF-F2A9-4941-8B69-1F54DDB0D9CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D15569BF-F2A9-4941-8B69-1F54DDB0D9CE}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
