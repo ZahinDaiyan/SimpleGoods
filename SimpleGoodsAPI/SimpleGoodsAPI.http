@@ -1,0 +1,6 @@
+@SimpleGoodsAPI_HostAddress = http://localhost:5252
+
+GET {{SimpleGoodsAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
