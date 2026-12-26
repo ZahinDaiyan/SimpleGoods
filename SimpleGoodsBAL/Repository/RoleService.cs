@@ -15,82 +15,13 @@ namespace SimpleGoodsBAL.Repository
 
         public List<RoleDto> GetAllRoles()
         {
-            var data = _dbContext.Roles
+            return _dbContext.Roles
                 .Select(x => new RoleDto
                 {
                     RoleId = x.RoleId,
                     RoleName = x.RoleName
                 })
                 .ToList();
-
-            if (data == null)
-                return null;
-
-            return data;
-        }
-
-        public RoleDto? GetRoleById(int id)
-        {
-            var role = _dbContext.Roles.FirstOrDefault(x => x.RoleId == id);
-            if (role == null)
-                return null;
-
-            return new RoleDto
-            {
-                RoleId = role.RoleId,
-                RoleName = role.RoleName
-            };
-        }
-
-        public RoleDto? CreateRole(CreateRoleDto dto)
-        {
-            var existing = _dbContext.Roles.FirstOrDefault(x => x.RoleName == dto.RoleName);
-            if (existing != null)
-                return null;
-
-            var role = new Role
-            {
-                RoleName = dto.RoleName
-            };
-
-            _dbContext.Add(role);
-            _dbContext.SaveChanges();
-
-            return new RoleDto
-            {
-                RoleId = role.RoleId,
-                RoleName = role.RoleName
-            };
-        }
-
-        public bool UpdateRole(int id, CreateRoleDto dto)
-        {
-            var role = _dbContext.Roles.FirstOrDefault(x => x.RoleId == id);
-            if (role == null)
-                return false;
-
-            var nameTaken = _dbContext.Roles.Any(x => x.RoleId != id && x.RoleName == dto.RoleName);
-            if (nameTaken)
-                return false;
-
-            role.RoleName = dto.RoleName;
-            _dbContext.SaveChanges();
-            return true;
-        }
-
-        public bool DeleteRole(int id)
-        {
-            var role = _dbContext.Roles.FirstOrDefault(x => x.RoleId == id);
-            if (role == null)
-                return false;
-
-            var inUse = _dbContext.UserRoles.Any(x => x.RoleId == id);
-            if (inUse)
-                return false;
-
-            _dbContext.Roles.Remove(role);
-            _dbContext.SaveChanges();
-            return true;
         }
 
         public bool AssignRoleToUser(AssignRoleDto dto)
@@ -105,13 +36,11 @@ namespace SimpleGoodsBAL.Repository
             if (existingLink != null)
                 return true;
 
-            var userRole = new UserRole
+            _dbContext.UserRoles.Add(new UserRole
             {
                 UserId = dto.UserId,
                 RoleId = dto.RoleId
-            };
-
-            _dbContext.Add(userRole);
+            });
             _dbContext.SaveChanges();
             return true;
         }
@@ -123,7 +52,7 @@ namespace SimpleGoodsBAL.Repository
             if (link == null)
                 return false;
 
-            _dbContext.Remove(link);
+            _dbContext.UserRoles.Remove(link);
             _dbContext.SaveChanges();
             return true;
         }

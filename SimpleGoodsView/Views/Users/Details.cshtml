@@ -1,0 +1,81 @@
+﻿@model SimpleGoodsView.Models.UserViewModel
+
+@{
+  ViewData["Title"] = "User Profile";
+  bool isOwner = ViewBag.IsOwner == true;
+  bool isAdmin = ViewBag.IsAdmin == true;
+}
+
+<div class="container py-4" style="max-width: 650px;">
+
+  <h2 class="fw-bold text-primary mb-4">
+    <i class="bi bi-person-circle"></i> User Profile
+  </h2>
+
+  @if (TempData["Error"] != null)
+  {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      @TempData["Error"]
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  }
+
+  @if (TempData["Success"] != null)
+  {
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      @TempData["Success"]
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  }
+
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-4">
+      <dl class="row mb-0">
+        <dt class="col-sm-4">User ID</dt>
+        <dd class="col-sm-8">@Model.UserId</dd>
+
+        <dt class="col-sm-4">Username</dt>
+        <dd class="col-sm-8">@Model.UserName</dd>
+
+        <dt class="col-sm-4">Email</dt>
+        <dd class="col-sm-8">@Model.EmailAddress</dd>
+
+        <dt class="col-sm-4">Roles</dt>
+        <dd class="col-sm-8">
+          @foreach (var role in Model.Roles)
+          {
+            <span class="badge bg-primary me-1">@role</span>
+          }
+        </dd>
+      </dl>
+    </div>
+
+    <div class="card-footer bg-white d-flex flex-wrap gap-2 py-3 px-4">
+      @if (isOwner)
+      {
+        <a asp-action="EditProfile" class="btn btn-success">
+          <i class="bi bi-pencil"></i> Edit Profile
+        </a>
+        <a asp-action="ChangePassword" class="btn btn-warning">
+          <i class="bi bi-key"></i> Change Password
+        </a>
+      }
+
+      @if (isAdmin)
+      {
+        <a asp-controller="Roles" asp-action="Index" class="btn btn-outline-primary">
+          <i class="bi bi-shield-lock"></i> Manage Roles
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary ms-auto">
+          Back to Users
+        </a>
+      }
+      else
+      {
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary ms-auto">
+          Back to Home
+        </a>
+      }
+    </div>
+  </div>
+</div>

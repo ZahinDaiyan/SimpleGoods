@@ -42,127 +42,7 @@ namespace SimpleGoodsView.Controllers
                 roles = JsonConvert.DeserializeObject<List<RoleViewModel>>(data) ?? new List<RoleViewModel>();
             }
 
-            ViewBag.Roles = roles;
             return View(roles);
-        }
-
-        [HttpGet]
-        [Route("Create")]
-        public IActionResult Create()
-        {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-            if (!IsAdmin())
-                return RedirectToAction("Index", "Home");
-
-            return View();
-        }
-
-        [HttpPost]
-        [Route("Create")]
-        [ValidateAntiForgeryToken]
-        public IActionResult Create(CreateRoleViewModel model)
-        {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-            if (!IsAdmin())
-                return RedirectToAction("Index", "Home");
-
-            if (!ModelState.IsValid)
-                return View(model);
-
-            var dto = new CreateRoleDto
-            {
-                RoleName = model.RoleName
-            };
-
-            HttpResponseMessage response = _httpClient
-                .PostAsJsonAsync($"{_httpClient.BaseAddress}/Roles", dto).Result;
-
-            if (response.IsSuccessStatusCode)
-            {
-                return RedirectToAction("Index");
-            }
-
-            ViewData["Error"] = response.Content.ReadAsStringAsync().Result;
-            return View(model);
-        }
-
-        [HttpGet]
-        [Route("Edit/{id}")]
-        public IActionResult Edit(int id)
-        {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-            if (!IsAdmin())
-                return RedirectToAction("Index", "Home");
-
-            HttpResponseMessage response = _httpClient
-                .GetAsync($"{_httpClient.BaseAddress}/Roles/{id}").Result;
-
-            if (!response.IsSuccessStatusCode)
-                return RedirectToAction("Index");
-
-            var data = response.Content.ReadAsStringAsync().Result;
-            var role = JsonConvert.DeserializeObject<RoleViewModel>(data);
-            if (role == null)
-                return RedirectToAction("Index");
-
-            var model = new CreateRoleViewModel
-            {
-                RoleName = role.RoleName
-            };
-
-            ViewBag.RoleId = role.RoleId;
-            return View(model);
-        }
-
-        [HttpPost]
-        [Route("Edit/{id}")]
-        [ValidateAntiForgeryToken]
-        public IActionResult Edit(int id, CreateRoleViewModel model)
-        {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-            if (!IsAdmin())
-                return RedirectToAction("Index", "Home");
-
-            if (!ModelState.IsValid)
-            {
-                ViewBag.RoleId = id;
-                return View(model);
-            }
-
-            var dto = new CreateRoleDto
-            {
-                RoleName = model.RoleName
-            };
-
-            HttpResponseMessage response = _httpClient
-                .PutAsJsonAsync($"{_httpClient.BaseAddress}/Roles/{id}", dto).Result;
-
-            if (response.IsSuccessStatusCode)
-            {
-                return RedirectToAction("Index");
-            }
-
-            ViewData["Error"] = response.Content.ReadAsStringAsync().Result;
-            ViewBag.RoleId = id;
-            return View(model);
-        }
-
-        [Route("Delete/{id}")]
-        public IActionResult Delete(int id)
-        {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-            if (!IsAdmin())
-                return RedirectToAction("Index", "Home");
-
-            HttpResponseMessage response = _httpClient
-                .DeleteAsync($"{_httpClient.BaseAddress}/Roles/{id}").Result;
-
-            return RedirectToAction("Index");
         }
 
         [HttpPost]
@@ -189,6 +69,8 @@ namespace SimpleGoodsView.Controllers
 
             if (!response.IsSuccessStatusCode)
                 TempData["Error"] = "Could not assign role. Check User ID and Role.";
+            else
+                TempData["Success"] = "Role assigned.";
 
             return RedirectToAction("Index");
         }
@@ -217,9 +99,10 @@ namespace SimpleGoodsView.Controllers
 
             if (!response.IsSuccessStatusCode)
                 TempData["Error"] = "Could not remove role.";
+            else
+                TempData["Success"] = "Role removed.";
 
             return RedirectToAction("Index");
         }
     }
 }
-

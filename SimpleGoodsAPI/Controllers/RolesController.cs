@@ -32,72 +32,7 @@ namespace SimpleGoodsAPI.Controllers
             if (!IsLoggedIn())
                 return Unauthorized("Please log in first.");
 
-            var data = _roleService.GetAllRoles();
-            if (data == null)
-                return NotFound("Roles not found");
-
-            return Ok(data);
-        }
-
-        [HttpGet("{id}")]
-        public IActionResult GetRole(int id)
-        {
-            if (!IsLoggedIn())
-                return Unauthorized("Please log in first.");
-
-            var data = _roleService.GetRoleById(id);
-            if (data == null)
-                return NotFound("Role not found");
-
-            return Ok(data);
-        }
-
-        [HttpPost]
-        public IActionResult CreateRole(CreateRoleDto dto)
-        {
-            if (!IsLoggedIn())
-                return Unauthorized("Please log in first.");
-
-            if (!IsAdmin())
-                return Forbid();
-
-            var created = _roleService.CreateRole(dto);
-            if (created == null)
-                return BadRequest("Role already exists.");
-
-            return Ok(created);
-        }
-
-        [HttpPut("{id}")]
-        public IActionResult UpdateRole(int id, CreateRoleDto dto)
-        {
-            if (!IsLoggedIn())
-                return Unauthorized("Please log in first.");
-
-            if (!IsAdmin())
-                return Forbid();
-
-            var updated = _roleService.UpdateRole(id, dto);
-            if (!updated)
-                return NotFound("Role not found");
-
-            return Ok("Role Updated");
-        }
-
-        [HttpDelete("{id}")]
-        public IActionResult DeleteRole(int id)
-        {
-            if (!IsLoggedIn())
-                return Unauthorized("Please log in first.");
-
-            if (!IsAdmin())
-                return Forbid();
-
-            var deleted = _roleService.DeleteRole(id);
-            if (!deleted)
-                return NotFound("Role not found");
-
-            return Ok("Role Deleted");
+            return Ok(_roleService.GetAllRoles());
         }
 
         [HttpPost("assign")]

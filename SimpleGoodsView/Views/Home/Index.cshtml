@@ -1,8 +1,40 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+  ViewData["Title"] = "Home";
+  var isLoggedIn = Context.Session.GetString("IsLoggedIn") == "true";
+  var rolesRaw = Context.Session.GetString("UserRoles") ?? string.Empty;
+  var roles = rolesRaw.Split(',', StringSplitOptions.RemoveEmptyEntries);
+  var isAdmin = roles.Contains("Admin");
+  var isEmployee = roles.Contains("Employee");
+  var userId = Context.Session.GetInt32("UserId");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div>
+  <h2>SimpleGoods</h2>
+
+  @if (!isLoggedIn)
+  {
+    <p>Please log in or create an account to continue.</p>
+    <p>
+      <a asp-controller="Account" asp-action="Login">Login</a> |
+      <a asp-controller="Account" asp-action="Register">Register</a>
+    </p>
+  }
+  else if (isAdmin)
+  {
+    <p>Logged in as <strong>Admin</strong>.</p>
+    <ul>
+      <li><a asp-controller="Users" asp-action="Index">Manage Users</a></li>
+      <li><a asp-controller="Roles" asp-action="Index">Manage User Roles</a></li>
+    </ul>
+  }
+  else if (isEmployee)
+  {
+    <p>Logged in as <strong>Employee</strong>.</p>
+    <p>Order and inventory actions will appear here.</p>
+  }
+  else
+  {
+    <p>Logged in as <strong>Customer</strong>.</p>
+    <p>Browse products and cart options will appear here.</p>
+  }
 </div>

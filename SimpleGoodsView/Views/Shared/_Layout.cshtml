@@ -44,6 +44,7 @@
     }
   }
 
+  @{var userId = Context.Session.GetInt32("UserId");}
   <!-- Navbar -->
   <header>
     <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm mb-3">
@@ -161,6 +162,7 @@
                 </a>
               </li>
             }
+            <li><a asp-controller="Users" asp-action="Details" asp-route-id="@userId">My Profile</a></li>
 
           </ul>
 
