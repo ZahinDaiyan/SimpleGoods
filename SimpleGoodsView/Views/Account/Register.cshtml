@@ -4,35 +4,118 @@
   ViewData["Title"] = "Register";
 }
 
-<h2>Register</h2>
+<div class="container d-flex justify-content-center align-items-center min-vh-100 py-4">
+  <div class="card shadow-lg border-0 rounded-4" style="width: 100%; max-width: 450px;">
 
-@if (ViewBag.Error != null)
-{
-  <div style="color: red;">@ViewBag.Error</div>
+    <div class="card-body p-4 p-md-5">
+
+      <!-- Header -->
+      <div class="text-center mb-4">
+        <h2 class="fw-bold text-primary">Create Account</h2>
+        <p class="text-muted">Join SimpleGoods today!</p>
+      </div>
+
+      <!-- Error Message -->
+      @if (ViewBag.Error != null)
+      {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          <i class="bi bi-exclamation-circle me-2"></i>
+          @ViewBag.Error
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      }
+
+      <!-- Register Form -->
+      <form asp-action="Register" method="post">
+
+        <!-- Username -->
+        <div class="mb-3">
+          <label asp-for="UserName" class="form-label fw-semibold">
+            Username
+          </label>
+
+          <div class="input-group">
+            <span class="input-group-text bg-light">
+              <i class="bi bi-person"></i>
+            </span>
+
+            <input asp-for="UserName"
+                   class="form-control"
+                   placeholder="Enter your username" />
+          </div>
+
+          <span asp-validation-for="UserName"
+                class="text-danger small"></span>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+          <label asp-for="EmailAddress" class="form-label fw-semibold">
+            Email Address
+          </label>
+
+          <div class="input-group">
+            <span class="input-group-text bg-light">
+              <i class="bi bi-envelope"></i>
+            </span>
+
+            <input asp-for="EmailAddress"
+                   class="form-control"
+                   placeholder="Enter your email" />
+          </div>
+
+          <span asp-validation-for="EmailAddress"
+                class="text-danger small"></span>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-4">
+          <label asp-for="Password" class="form-label fw-semibold">
+            Password
+          </label>
+
+          <div class="input-group">
+            <span class="input-group-text bg-light">
+              <i class="bi bi-lock"></i>
+            </span>
+
+            <input asp-for="Password"
+                   type="password"
+                   class="form-control"
+                   placeholder="Create a password" />
+          </div>
+
+          <span asp-validation-for="Password"
+                class="text-danger small"></span>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="d-grid">
+          <button type="submit"
+                  class="btn btn-primary btn-lg rounded-3">
+            <i class="bi bi-person-plus me-2"></i>
+            Create Account
+          </button>
+        </div>
+
+      </form>
+
+      <hr class="my-4" />
+
+      <!-- Login Link -->
+      <div class="text-center">
+        <span class="text-muted">Already have an account?</span>
+
+        <a asp-action="Login"
+           class="text-primary fw-bold text-decoration-none">
+          Log in
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+  <partial name="_ValidationScriptsPartial" />
 }
-
-<form asp-action="Register" method="post">
-  <div>
-    <label asp-for="UserName"></label>
-    <input asp-for="UserName" />
-    <span asp-validation-for="UserName"></span>
-  </div>
-
-  <div>
-    <label asp-for="EmailAddress"></label>
-    <input asp-for="EmailAddress" />
-    <span asp-validation-for="EmailAddress"></span>
-  </div>
-
-  <div>
-    <label asp-for="Password"></label>
-    <input asp-for="Password" type="password" />
-    <span asp-validation-for="Password"></span>
-  </div>
-
-  <button type="submit">Register</button>
-</form>
-
-<p>
-  Already have an account? <a asp-action="Login">Log in</a>
-</p>

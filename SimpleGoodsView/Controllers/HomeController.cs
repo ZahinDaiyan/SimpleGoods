@@ -18,7 +18,17 @@ namespace SimpleGoodsView.Controllers
             return View();
         }
 
-        public IActionResult Privacy()
+        public IActionResult EmploeeIndex()
+        {
+            return View();
+        }
+
+        public IActionResult CustomerIndex()
+        {
+            return View();
+        }
+
+        public IActionResult AboutUs()
         {
             return View();
         }

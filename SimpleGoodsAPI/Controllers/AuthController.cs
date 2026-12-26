@@ -25,7 +25,7 @@ namespace SimpleGoodsAPI.Controllers
         {
             var created = _authService.Register(dto);
             if (created == null)
-                return BadRequest("Could not register user (email may already exist or Customer role is missing).");
+                return BadRequest("Could not register user (Email already exist).");
 
             return Ok(created);
         }

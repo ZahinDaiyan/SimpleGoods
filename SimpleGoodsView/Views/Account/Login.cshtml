@@ -4,29 +4,94 @@
   ViewData["Title"] = "Login";
 }
 
-<h2>Login</h2>
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+  <div class="card shadow-lg border-0 rounded-4" style="width: 100%; max-width: 430px;">
 
-@if (ViewBag.Error != null)
-{
-  <div style="color: red;">@ViewBag.Error</div>
+    <div class="card-body p-4 p-md-5">
+
+      <!-- Header -->
+      <div class="text-center mb-4">
+        <h2 class="fw-bold text-primary">Welcome Back!</h2>
+        <p class="text-muted">Sign in to continue to SimpleGoods</p>
+      </div>
+
+      <!-- Error Message -->
+      @if (ViewBag.Error != null)
+      {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          <i class="bi bi-exclamation-circle me-2"></i>
+          @ViewBag.Error
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      }
+
+      <!-- Login Form -->
+      <form asp-action="Login" method="post">
+
+        <!-- Email -->
+        <div class="mb-3">
+          <label asp-for="EmailAddress" class="form-label fw-semibold">
+            Email Address
+          </label>
+
+          <div class="input-group">
+            <span class="input-group-text bg-light">
+              <i class="bi bi-envelope"></i>
+            </span>
+            <input asp-for="EmailAddress"
+                   class="form-control"
+                   placeholder="Enter your email" />
+          </div>
+
+          <span asp-validation-for="EmailAddress"
+                class="text-danger small"></span>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-4">
+          <label asp-for="Password" class="form-label fw-semibold">
+            Password
+          </label>
+
+          <div class="input-group">
+            <span class="input-group-text bg-light">
+              <i class="bi bi-lock"></i>
+            </span>
+            <input asp-for="Password"
+                   type="password"
+                   class="form-control"
+                   placeholder="Enter your password" />
+          </div>
+
+          <span asp-validation-for="Password"
+                class="text-danger small"></span>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary btn-lg rounded-3">
+            <i class="bi bi-box-arrow-in-right me-2"></i>
+            Login
+          </button>
+        </div>
+
+      </form>
+
+      <hr class="my-4" />
+
+      <!-- Register Link -->
+      <div class="text-center">
+        <span class="text-muted">Don't have an account?</span>
+        <a asp-action="Register"
+           class="text-primary fw-bold text-decoration-none">
+          Register Now
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+  <partial name="_ValidationScriptsPartial" />
 }
-
-<form asp-action="Login" method="post">
-  <div>
-    <label asp-for="EmailAddress"></label>
-    <input asp-for="EmailAddress" />
-    <span asp-validation-for="EmailAddress"></span>
-  </div>
-
-  <div>
-    <label asp-for="Password"></label>
-    <input asp-for="Password" type="password" />
-    <span asp-validation-for="Password"></span>
-  </div>
-
-  <button type="submit">Login</button>
-</form>
-
-<p>
-  Need an account? <a asp-action="Register">Register</a>
-</p>

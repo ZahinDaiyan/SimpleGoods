@@ -17,7 +17,10 @@ namespace SimpleGoodsView.Controllers
             _httpClient.BaseAddress = baseAddress;
         }
 
-        private bool IsLoggedIn() => HttpContext.Session.GetString("IsLoggedIn") == "true";
+        private bool IsLoggedIn()
+        {
+            return HttpContext.Session.GetString("IsLoggedIn") == "true";
+        }
 
         private bool IsAdmin()
         {
@@ -65,6 +68,7 @@ namespace SimpleGoodsView.Controllers
         }
 
         [HttpGet]
+        [Route("/")]
         [Route("Login")]
         public IActionResult Login()
         {
@@ -107,12 +111,12 @@ namespace SimpleGoodsView.Controllers
             HttpContext.Session.SetString("UserRoles", string.Join(",", user.Roles));
 
             if (user.Roles.Contains("Admin"))
-                return RedirectToAction("Index", "Roles");
-
-            if (user.Roles.Contains("Employee"))
                 return RedirectToAction("Index", "Home");
 
-            return RedirectToAction("Index", "Home");
+            if (user.Roles.Contains("Employee"))
+                return RedirectToAction("EmployeeIndex", "Home");
+
+            return RedirectToAction("CustomerIndex", "Home");
         }
 
         [HttpPost]
@@ -122,7 +126,8 @@ namespace SimpleGoodsView.Controllers
             if (!IsLoggedIn())
                 return RedirectToAction("Login");
 
-            HttpResponseMessage response = _httpClient.PostAsync($"{_httpClient.BaseAddress}/Auth/logout", new StringContent(string.Empty)).Result;
+            HttpResponseMessage response = _httpClient
+                .PostAsync($"{_httpClient.BaseAddress}/Auth/logout", null).Result;
 
             HttpContext.Session.Clear();
 

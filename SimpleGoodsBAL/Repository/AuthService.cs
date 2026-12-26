@@ -18,12 +18,12 @@ namespace SimpleGoodsBAL.Repository
 
         public UserResponseDto? Register(RegisterUserDto dto)
         {
-            var existingUser = _dbContext.Users.FirstOrDefault(x => x.EmailAddress == dto.EmailAddress);
-            if (existingUser != null)
+            var data= _dbContext.Users.FirstOrDefault(x => x.EmailAddress == dto.EmailAddress);
+            if ( data != null)
                 return null;
 
-            var customerRole = _dbContext.Roles.FirstOrDefault(x => x.RoleName == "Customer");
-            if (customerRole == null)
+            var role = _dbContext.Roles.FirstOrDefault(x => x.RoleName == "Customer");
+            if ( role == null )
                 return null;
 
             var user = new User
@@ -33,13 +33,13 @@ namespace SimpleGoodsBAL.Repository
             };
             user.Password = _passwordHasher.HashPassword(user, dto.Password);
 
-            _dbContext.Add(user);
+            _dbContext.Users.Add(user);
             _dbContext.SaveChanges();
 
             var userRole = new UserRole
             {
                 UserId = user.UserId,
-                RoleId = customerRole.RoleId
+                RoleId = role.RoleId
             };
 
             _dbContext.Add(userRole);
@@ -50,7 +50,7 @@ namespace SimpleGoodsBAL.Repository
                 UserId = user.UserId,
                 UserName = user.UserName,
                 EmailAddress = user.EmailAddress,
-                Roles = new List<string> { customerRole.RoleName }
+                Roles = new List<string> { role.RoleName }
             };
         }
 
