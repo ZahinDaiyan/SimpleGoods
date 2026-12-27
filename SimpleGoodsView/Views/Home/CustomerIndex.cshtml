@@ -1,0 +1,163 @@
+﻿@model List<SimpleGoodsBAL.DTOs.Products.ProductResponseDto>
+
+@{
+  ViewData["Title"] = "Browse Products";
+  var categories = ViewBag.Categories as List<SimpleGoodsBAL.DTOs.Categories.CategoryResponseDto> ?? new();
+  int? selectedCategoryId = ViewBag.SelectedCategoryId as int?;
+}
+
+<section class="py-4">
+  <div class="container">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Explore Products</h2>
+        <p class="text-muted mb-0">Browse our catalog by category.</p>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="row mb-4">
+      <div class="col-md-6 col-lg-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white">
+            <i class="bi bi-search"></i>
+          </span>
+
+          <input type="text"
+                 id="productSearch"
+                 class="form-control"
+                 placeholder="Search products, categories, prices..." />
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Filter Pills -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+      <a asp-action="CustomerIndex"
+         class="btn btn-sm rounded-pill px-3 @(selectedCategoryId == null ? "btn-primary" : "btn-outline-primary")">
+        All
+      </a>
+
+      @foreach (var cat in categories)
+      {
+        <a asp-action="CustomerIndex"
+           asp-route-categoryId="@cat.CategoryId"
+           class="btn btn-sm rounded-pill px-3 @(selectedCategoryId == cat.CategoryId ? "btn-primary" : "btn-outline-primary")">
+          @cat.Name
+        </a>
+      }
+
+    </div>
+
+    <!-- Product Grid -->
+    @if (!Model.Any())
+    {
+      <div class="alert alert-light border rounded-4 text-center py-5">
+        <i class="bi bi-box-seam display-5 text-muted"></i>
+        <p class="text-muted mt-2 mb-0">No products found in this category.</p>
+      </div>
+    }
+    else
+    {
+      <div class="row row-cols-1 row-cols-md-3 g-4" id="productGrid">
+
+        @foreach (var item in Model)
+        {
+          <div class="col product-item">
+            <div class="card border-0 shadow-sm rounded-4 h-100 d-flex flex-column">
+
+              <div class="card-body p-4 d-flex flex-column">
+
+                <span class="badge bg-primary bg-opacity-10 text-primary align-self-start mb-2">
+                  @(item.CategoryName ?? "Uncategorized")
+                </span>
+
+                <h5 class="fw-bold mb-2">@item.Name</h5>
+
+                <p class="text-muted small flex-grow-1">
+                  @item.Description
+                </p>
+
+                <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
+
+                  <span class="fs-5 fw-bold text-dark">
+                    $@item.Price.ToString("0.00")
+                  </span>
+
+                  <span class="text-muted small">
+                    Stock: @item.StockQuantity
+                  </span>
+
+                </div>
+
+              </div>
+            </div>
+          </div>
+        }
+
+      </div>
+
+      <!-- No Search Results -->
+      <div id="noProductsFound"
+           class="alert alert-light border rounded-4 text-center py-5 mt-3"
+           style="display:none;">
+
+        <i class="bi bi-search display-5 text-muted"></i>
+
+        <p class="text-muted mt-2 mb-0">
+          No matching products found.
+        </p>
+
+      </div>
+
+      <!-- Product Count -->
+      <div class="text-muted small mt-3">
+        Showing <span id="productCount">@Model.Count</span> of @Model.Count products
+      </div>
+    }
+
+  </div>
+</section>
+
+<!-- Live Search JavaScript -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+
+      const searchInput = document.getElementById("productSearch");
+      const products = document.querySelectorAll(".product-item");
+      const noResults = document.getElementById("noProductsFound");
+      const productCount = document.getElementById("productCount");
+
+      searchInput.addEventListener("input", function () {
+
+          const searchValue = this.value.toLowerCase().trim();
+          let visibleCount = 0;
+
+          products.forEach(product => {
+
+              const productText = product.innerText.toLowerCase();
+
+              if (productText.includes(searchValue)) {
+
+                  product.style.display = "";
+
+                  visibleCount++;
+
+              } else {
+
+                  product.style.display = "none";
+
+              }
+
+          });
+
+          noResults.style.display = visibleCount === 0 ? "block" : "none";
+
+          productCount.textContent = visibleCount;
+
+      });
+
+  });
+</script>

@@ -1,0 +1,176 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
+using SimpleGoodsBAL.DTOs.Categories;
+using SimpleGoodsBAL.DTOs.Products;
+using SimpleGoodsView.Models;
+
+namespace SimpleGoodsView.Controllers
+{
+    [Route("Products")]
+    public class ProductsController : Controller
+    {
+        Uri baseAddress = new Uri("http://localhost:5252/api");
+        private readonly HttpClient _httpClient;
+
+        public ProductsController(HttpClient client)
+        {
+            _httpClient = client;
+            _httpClient.BaseAddress = baseAddress;
+        }
+
+        private bool IsLoggedIn()
+        {
+            return HttpContext.Session.GetString("IsLoggedIn") == "true";
+        }
+
+        private bool IsAdmin()
+        {
+            var roles = HttpContext.Session.GetString("UserRoles") ?? string.Empty;
+            return roles.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains("Admin");
+        }
+
+        private bool IsEmployee()
+        {
+            var roles = HttpContext.Session.GetString("UserRoles") ?? string.Empty;
+            return roles.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains("Employee");
+        }
+
+        private List<CategoryResponseDto> FetchCategories()
+        {
+            HttpResponseMessage response = _httpClient.GetAsync($"{_httpClient.BaseAddress}/Categories").Result;
+            if (!response.IsSuccessStatusCode)
+                return new List<CategoryResponseDto>();
+
+            var data = response.Content.ReadAsStringAsync().Result;
+            return JsonConvert.DeserializeObject<List<CategoryResponseDto>>(data) ?? new();
+        }
+
+        [HttpGet]
+        [Route("Create")]
+        public IActionResult Create()
+        {
+            if (!IsLoggedIn() || (!IsAdmin() && !IsEmployee()))
+                return RedirectToAction("Login", "Account");
+
+            var model = new ProductViewModel
+            {
+                Categories = FetchCategories()
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [Route("Create")]
+        public IActionResult Create(ProductViewModel model)
+        {
+            if (!IsLoggedIn() || (!IsAdmin() && !IsEmployee()))
+                return RedirectToAction("Login", "Account");
+
+            if (!ModelState.IsValid)
+            {
+                model.Categories = FetchCategories();
+                return View(model);
+            }
+
+            var dto = new SaveProductDto
+            {
+                Name = model.Name,
+                Description = model.Description,
+                ImageUrl = model.ImageUrl,
+                Price = model.Price,
+                StockQuantity = model.StockQuantity,
+                IsActive = model.IsActive,
+                CategoryId = model.CategoryId
+            };
+
+            HttpResponseMessage response = _httpClient
+                .PostAsJsonAsync($"{_httpClient.BaseAddress}/Products", dto).Result;
+
+            if (response.IsSuccessStatusCode)
+                return IsAdmin() ? RedirectToAction("Index", "Home") : RedirectToAction("EmployeeIndex", "Home");
+
+            ViewData["Error"] = "Could not create product.";
+            model.Categories = FetchCategories();
+            return View(model);
+        }
+
+        [HttpGet]
+        [Route("Edit/{id:int}")]
+        public IActionResult Edit(int id)
+        {
+            if (!IsLoggedIn() || (!IsAdmin() && !IsEmployee()))
+                return RedirectToAction("Login", "Account");
+
+            HttpResponseMessage response = _httpClient.GetAsync($"{_httpClient.BaseAddress}/Products/{id}").Result;
+            if (!response.IsSuccessStatusCode)
+                return IsAdmin() ? RedirectToAction("Index", "Home") : RedirectToAction("EmployeeIndex", "Home");
+
+            var data = response.Content.ReadAsStringAsync().Result;
+            var product = JsonConvert.DeserializeObject<ProductResponseDto>(data);
+            if (product == null)
+                return IsAdmin() ? RedirectToAction("Index", "Home") : RedirectToAction("EmployeeIndex", "Home");
+
+            var model = new ProductViewModel
+            {
+                ProductId = product.ProductId,
+                Name = product.Name,
+                Description = product.Description,
+                ImageUrl = product.ImageUrl,
+                Price = product.Price,
+                StockQuantity = product.StockQuantity,
+                IsActive = product.IsActive,
+                CategoryId = product.CategoryId,
+                Categories = FetchCategories()
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [Route("Edit/{id:int}")]
+        public IActionResult Edit(int id, ProductViewModel model)
+        {
+            if (!IsLoggedIn() || (!IsAdmin() && !IsEmployee()))
+                return RedirectToAction("Login", "Account");
+
+            if (!ModelState.IsValid)
+            {
+                model.Categories = FetchCategories();
+                return View(model);
+            }
+
+            var dto = new SaveProductDto
+            {
+                Name = model.Name,
+                Description = model.Description,
+                ImageUrl = model.ImageUrl,
+                Price = model.Price,
+                StockQuantity = model.StockQuantity,
+                IsActive = model.IsActive,
+                CategoryId = model.CategoryId
+            };
+
+            HttpResponseMessage response = _httpClient
+                .PutAsJsonAsync($"{_httpClient.BaseAddress}/Products/{id}", dto).Result;
+
+            if (response.IsSuccessStatusCode)
+                return IsAdmin() ? RedirectToAction("Index", "Home") : RedirectToAction("EmployeeIndex", "Home");
+
+            ViewData["Error"] = "Could not update product.";
+            model.Categories = FetchCategories();
+            return View(model);
+        }
+
+        [HttpPost]
+        [Route("Delete/{id:int}")]
+        public IActionResult Delete(int id)
+        {
+            if (!IsLoggedIn() || !IsAdmin())
+                return RedirectToAction("Login", "Account");
+
+            _httpClient.DeleteAsync($"{_httpClient.BaseAddress}/Products/{id}").Wait();
+            return RedirectToAction("Index", "Home");
+        }
+    }
+}
