@@ -1,18 +1,57 @@
 ﻿@model List<SimpleGoodsBAL.DTOs.Products.ProductResponseDto>
+@using Newtonsoft.Json
+@using SimpleGoodsView.Models
 
 @{
   ViewData["Title"] = "Browse Products";
   var categories = ViewBag.Categories as List<SimpleGoodsBAL.DTOs.Categories.CategoryResponseDto> ?? new();
   int? selectedCategoryId = ViewBag.SelectedCategoryId as int?;
+
+  // Read cart count straight from Session
+  var cartJson = Context.Session.GetString("ShoppingCart");
+  var cartItems = string.IsNullOrEmpty(cartJson)
+      ? new List<CartItemViewModel>()
+      : JsonConvert.DeserializeObject<List<CartItemViewModel>>(cartJson) ?? new List<CartItemViewModel>();
+  var cartCount = cartItems.Sum(i => i.Quantity);
 }
 
 <section class="py-4">
   <div class="container">
 
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    @if (TempData["Success"] != null)
+    {
+      <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+      <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
       <div>
         <h2 class="fw-bold mb-1">Explore Products</h2>
         <p class="text-muted mb-0">Browse our catalog by category.</p>
+      </div>
+
+      <div class="d-flex gap-2">
+        <a asp-controller="Sales" asp-action="MyOrders" class="btn btn-outline-secondary rounded-3 px-3">
+          <i class="bi bi-receipt me-1"></i> My Orders
+        </a>
+        <a asp-controller="Cart" asp-action="Index" class="btn btn-primary rounded-3 px-3 position-relative">
+          <i class="bi bi-cart3 me-1"></i> Cart
+          @if (cartCount > 0)
+          {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+              @cartCount
+            </span>
+          }
+        </a>
       </div>
     </div>
 
@@ -23,7 +62,6 @@
           <span class="input-group-text bg-white">
             <i class="bi bi-search"></i>
           </span>
-
           <input type="text"
                  id="productSearch"
                  class="form-control"
@@ -34,7 +72,6 @@
 
     <!-- Category Filter Pills -->
     <div class="d-flex flex-wrap gap-2 mb-4">
-
       <a asp-action="CustomerIndex"
          class="btn btn-sm rounded-pill px-3 @(selectedCategoryId == null ? "btn-primary" : "btn-outline-primary")">
         All
@@ -48,7 +85,6 @@
           @cat.Name
         </a>
       }
-
     </div>
 
     <!-- Product Grid -->
@@ -62,12 +98,10 @@
     else
     {
       <div class="row row-cols-1 row-cols-md-3 g-4" id="productGrid">
-
         @foreach (var item in Model)
         {
           <div class="col product-item">
             <div class="card border-0 shadow-sm rounded-4 h-100 d-flex flex-column">
-
               <div class="card-body p-4 d-flex flex-column">
 
                 <span class="badge bg-primary bg-opacity-10 text-primary align-self-start mb-2">
@@ -81,35 +115,38 @@
                 </p>
 
                 <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
-
                   <span class="fs-5 fw-bold text-dark">
                     $@item.Price.ToString("0.00")
                   </span>
 
-                  <span class="text-muted small">
-                    Stock: @item.StockQuantity
+                  <span class="badge @(item.StockQuantity > 0 ? "bg-success bg-opacity-10 text-success" : "bg-danger bg-opacity-10 text-danger")">
+                    @(item.StockQuantity > 0 ? $"Stock: {item.StockQuantity}" : "Out of Stock")
                   </span>
-
                 </div>
+
+                <form asp-controller="Cart" asp-action="Add" method="post" class="mt-3">
+                  <input type="hidden" name="productId" value="@item.ProductId" />
+                  <input type="hidden" name="quantity" value="1" />
+                  <button type="submit"
+                          class="btn btn-primary w-100 rounded-3"
+                          disabled="@(item.StockQuantity <= 0)">
+                    <i class="bi bi-cart-plus me-1"></i>
+                    @(item.StockQuantity > 0 ? "Add to Cart" : "Out of Stock")
+                  </button>
+                </form>
 
               </div>
             </div>
           </div>
         }
-
       </div>
 
       <!-- No Search Results -->
       <div id="noProductsFound"
            class="alert alert-light border rounded-4 text-center py-5 mt-3"
            style="display:none;">
-
         <i class="bi bi-search display-5 text-muted"></i>
-
-        <p class="text-muted mt-2 mb-0">
-          No matching products found.
-        </p>
-
+        <p class="text-muted mt-2 mb-0">No matching products found.</p>
       </div>
 
       <!-- Product Count -->
@@ -121,43 +158,31 @@
   </div>
 </section>
 
-<!-- Live Search JavaScript -->
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-
       const searchInput = document.getElementById("productSearch");
+      if (!searchInput) return;
+
       const products = document.querySelectorAll(".product-item");
       const noResults = document.getElementById("noProductsFound");
       const productCount = document.getElementById("productCount");
 
       searchInput.addEventListener("input", function () {
-
           const searchValue = this.value.toLowerCase().trim();
           let visibleCount = 0;
 
           products.forEach(product => {
-
               const productText = product.innerText.toLowerCase();
-
               if (productText.includes(searchValue)) {
-
                   product.style.display = "";
-
                   visibleCount++;
-
               } else {
-
                   product.style.display = "none";
-
               }
-
           });
 
           noResults.style.display = visibleCount === 0 ? "block" : "none";
-
           productCount.textContent = visibleCount;
-
       });
-
   });
 </script>

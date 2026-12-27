@@ -1,0 +1,169 @@
+﻿@model SimpleGoodsView.Models.AdminDashboardViewModel
+@{
+  ViewData["Title"] = "Sales Dashboard";
+  var d = Model.Dashboard;
+}
+
+<section class="py-4">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1">Admin Sales Dashboard</h2>
+        <p class="text-muted mb-0">Live financial &amp; inventory overview.</p>
+      </div>
+      <a asp-action="Manage" class="btn btn-outline-primary rounded-3">Manage Orders</a>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <span class="text-muted small fw-semibold">TOTAL REVENUE (USD)</span>
+          <h2 class="fw-bold text-success mt-2 mb-1">$@d.TotalRevenue.ToString("0.00")</h2>
+          @if (Model.TotalRevenueBdt.HasValue)
+          {
+            <span class="text-muted small">≈ ৳@Model.TotalRevenueBdt.Value.ToString("0.00") BDT</span>
+          }
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <span class="text-muted small fw-semibold">TOTAL ORDERS</span>
+          <h2 class="fw-bold text-primary mt-2 mb-1">@d.TotalOrders</h2>
+          <span class="text-muted small">Across all statuses</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <span class="text-muted small fw-semibold">LOW STOCK ALERTS</span>
+          <h2 class="fw-bold text-danger mt-2 mb-1">@d.LowStockProducts.Count</h2>
+          <span class="text-muted small">Items at or below threshold</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <!-- Orders by Status -->
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <h5 class="fw-bold mb-3">Orders by Status</h5>
+          @if (!d.OrdersByStatus.Any())
+          {
+            <p class="text-muted small mb-0">No orders yet.</p>
+          }
+          else
+          {
+            <ul class="list-group list-group-flush">
+              @foreach (var kvp in d.OrdersByStatus)
+              {
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <span>@kvp.Key</span>
+                  <span class="badge bg-primary rounded-pill">@kvp.Value</span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+
+      <!-- Top Selling Products -->
+      <div class="col-md-8">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <h5 class="fw-bold mb-3">Top-Selling Products</h5>
+          @if (!d.TopSellingProducts.Any())
+          {
+            <p class="text-muted small mb-0">No sales data yet.</p>
+          }
+          else
+          {
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Product</th>
+                    <th class="text-center">Units Sold</th>
+                    <th class="text-end">Revenue</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var p in d.TopSellingProducts)
+                  {
+                    <tr>
+                      <td class="fw-semibold">@p.ProductName</td>
+                      <td class="text-center">@p.TotalQuantitySold</td>
+                      <td class="text-end fw-bold">$@p.TotalRevenue.ToString("0.00")</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Low Stock Products -->
+      <div class="col-md-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <h5 class="fw-bold mb-3">Low-Stock Products</h5>
+          @if (!d.LowStockProducts.Any())
+          {
+            <p class="text-muted small mb-0">All products are well stocked.</p>
+          }
+          else
+          {
+            <ul class="list-group list-group-flush">
+              @foreach (var p in d.LowStockProducts)
+              {
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <span>@p.ProductName</span>
+                  <span class="badge bg-danger bg-opacity-10 text-danger">@p.StockQuantity left</span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+
+      <!-- Recent Sales -->
+      <div class="col-md-7">
+        <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+          <h5 class="fw-bold mb-3">Recent Sales</h5>
+          @if (!d.RecentSales.Any())
+          {
+            <p class="text-muted small mb-0">No recent sales.</p>
+          }
+          else
+          {
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Status</th>
+                    <th class="text-end">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach (var s in d.RecentSales)
+                  {
+                    <tr>
+                      <td class="fw-bold">
+                        <a asp-action="Invoice" asp-route-id="@s.SaleId" class="text-decoration-none">#@s.SaleId</a>
+                      </td>
+                      <td>@s.CustomerName</td>
+                      <td><span class="badge bg-primary bg-opacity-10 text-primary">@s.Status</span></td>
+                      <td class="text-end fw-semibold">$@s.TotalAmount.ToString("0.00")</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

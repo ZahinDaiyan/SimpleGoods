@@ -5,36 +5,100 @@
   var roles = rolesRaw.Split(',', StringSplitOptions.RemoveEmptyEntries);
   var isAdmin = roles.Contains("Admin");
   var isEmployee = roles.Contains("Employee");
-  var userId = Context.Session.GetInt32("UserId");
 }
 
-<div>
-  <h2>SimpleGoods</h2>
+<section class="py-4">
+  <div class="container">
+    <div class="mb-4">
+      <h2 class="fw-bold mb-1">SimpleGoods</h2>
+      <p class="text-muted mb-0">
+        @if (!isLoggedIn)
+        {
+          <span>Please log in or create an account to continue.</span>
+        }
+        else if (isAdmin)
+        {
+          <span>Logged in as <strong>Admin</strong>.</span>
+        }
+        else if (isEmployee)
+        {
+          <span>Logged in as <strong>Employee</strong>.</span>
+        }
+        else
+        {
+          <span>Logged in as <strong>Customer</strong>.</span>
+        }
+      </p>
+    </div>
 
-  @if (!isLoggedIn)
-  {
-    <p>Please log in or create an account to continue.</p>
-    <p>
-      <a asp-controller="Account" asp-action="Login">Login</a> |
-      <a asp-controller="Account" asp-action="Register">Register</a>
-    </p>
-  }
-  else if (isAdmin)
-  {
-    <p>Logged in as <strong>Admin</strong>.</p>
-    <ul>
-      <li><a asp-controller="Users" asp-action="Index">Manage Users</a></li>
-      <li><a asp-controller="Roles" asp-action="Index">Manage User Roles</a></li>
-    </ul>
-  }
-  else if (isEmployee)
-  {
-    <p>Logged in as <strong>Employee</strong>.</p>
-    <p>Order and inventory actions will appear here.</p>
-  }
-  else
-  {
-    <p>Logged in as <strong>Customer</strong>.</p>
-    <p>Browse products and cart options will appear here.</p>
-  }
-</div>
+    @if (!isLoggedIn)
+    {
+      <div class="d-flex gap-2">
+        <a asp-controller="Account" asp-action="Login" class="btn btn-primary rounded-3 px-4">Login</a>
+        <a asp-controller="Account" asp-action="Register" class="btn btn-outline-primary rounded-3 px-4">Register</a>
+      </div>
+    }
+    else if (isAdmin)
+    {
+      <div class="row g-3">
+        <div class="col-md-4">
+          <a asp-controller="Sales" asp-action="Dashboard" class="card border-0 shadow-sm rounded-4 p-4 text-decoration-none text-dark h-100">
+            <i class="bi bi-graph-up-arrow text-primary fs-2 mb-2"></i>
+            <h5 class="fw-bold mb-1">Sales Dashboard</h5>
+            <p class="text-muted small mb-0">Revenue KPIs, top products &amp; low-stock alerts.</p>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a asp-controller="Sales" asp-action="Manage" class="card border-0 shadow-sm rounded-4 p-4 text-decoration-none text-dark h-100">
+            <i class="bi bi-receipt-cutoff text-success fs-2 mb-2"></i>
+            <h5 class="fw-bold mb-1">Manage Orders</h5>
+            <p class="text-muted small mb-0">View incoming sales and update order status.</p>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a asp-controller="Categories" asp-action="Index" class="card border-0 shadow-sm rounded-4 p-4 text-decoration-none text-dark h-100">
+            <i class="bi bi-tags text-warning fs-2 mb-2"></i>
+            <h5 class="fw-bold mb-1">Manage Categories</h5>
+            <p class="text-muted small mb-0">Create, edit, or soft-delete product categories.</p>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a asp-controller="Products" asp-action="Index" class="card border-0 shadow-sm rounded-4 p-4 text-decoration-none text-dark h-100">
+            <i class="bi bi-box-seam text-info fs-2 mb-2"></i>
+            <h5 class="fw-bold mb-1">Manage Products</h5>
+            <p class="text-muted small mb-0">View, add, edit, or soft-delete products.</p>
+          </a>
+        </div>
+       <div class="col-md-4">
+          <a asp-controller="Users" asp-action="Index" class="card border-0 shadow-sm rounded-4 p-4 text-decoration-none text-dark h-100">
+            <i class="bi bi-people text-secondary fs-2 mb-2"></i>
+            <h5 class="fw-bold mb-1">Manage Users</h5>
+            <p class="text-muted small mb-0">View registered user accounts.</p>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a asp-controller="Roles" asp-action="Index" class="card border-0 shadow-sm rounded-4 p-4 text-decoration-none text-dark h-100">
+            <i class="bi bi-shield-lock text-danger fs-2 mb-2"></i>
+            <h5 class="fw-bold mb-1">Manage User Roles</h5>
+            <p class="text-muted small mb-0">Assign Admin, Employee, or Customer roles.</p>
+          </a>
+        </div>
+      </div>
+    }
+    else if (isEmployee)
+    {
+      <div class="d-flex gap-2">
+        <a asp-controller="Products" asp-action="Create" class="btn btn-primary rounded-3 px-4">Add Product</a>
+        <a asp-controller="Sales" asp-action="Manage" class="btn btn-outline-primary rounded-3 px-4">Manage Orders</a>
+      </div>
+    }
+    else
+    {
+      <div class="d-flex gap-2">
+        <a asp-controller="Home" asp-action="CustomerIndex" class="btn btn-primary rounded-3 px-4">Browse Products</a>
+        <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-primary rounded-3 px-4">View Cart</a>
+        <a asp-controller="Sales" asp-action="MyOrders" class="btn btn-outline-secondary rounded-3 px-4">My Orders</a>
+      </div>
+    }
+  </div>
+</section>

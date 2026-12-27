@@ -46,6 +46,27 @@ namespace SimpleGoodsView.Controllers
         }
 
         [HttpGet]
+        [Route("")]
+        [Route("Index")]
+        public IActionResult Index()
+        {
+            if (!IsLoggedIn() || (!IsAdmin() && !IsEmployee()))
+                return RedirectToAction("Login", "Account");
+
+            List<ProductResponseDto> products = new();
+            HttpResponseMessage response = _httpClient
+                .GetAsync($"{_httpClient.BaseAddress}/Products").Result;
+
+            if (response.IsSuccessStatusCode)
+            {
+                var data = response.Content.ReadAsStringAsync().Result;
+                products = JsonConvert.DeserializeObject<List<ProductResponseDto>>(data) ?? new();
+            }
+
+            return View(products);
+        }
+
+        [HttpGet]
         [Route("Create")]
         public IActionResult Create()
         {
@@ -170,7 +191,7 @@ namespace SimpleGoodsView.Controllers
                 return RedirectToAction("Login", "Account");
 
             _httpClient.DeleteAsync($"{_httpClient.BaseAddress}/Products/{id}").Wait();
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Product");
         }
     }
 }

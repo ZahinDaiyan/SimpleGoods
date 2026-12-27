@@ -1,0 +1,63 @@
+﻿@model List<SimpleGoodsBAL.DTOs.Sales.SaleResponseDto>
+@{
+  ViewData["Title"] = "My Orders";
+}
+
+<section class="py-4">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="fw-bold mb-0">My Orders</h2>
+      <a asp-controller="Home" asp-action="CustomerIndex" class="btn btn-outline-primary rounded-3">
+        Browse Products
+      </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+      <div class="alert alert-light border rounded-4 text-center py-5">
+        <i class="bi bi-receipt display-5 text-muted"></i>
+        <p class="text-muted mt-2 mb-0">You haven't placed any orders yet.</p>
+      </div>
+    }
+    else
+    {
+      <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Order #</th>
+                <th>Date</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @foreach (var sale in Model)
+              {
+                <tr>
+                  <td class="fw-bold">#@sale.SaleId</td>
+                  <td>@sale.SaleDate.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</td>
+                  <td>@sale.Items.Sum(i => i.Quantity)</td>
+                  <td class="fw-semibold">$@sale.TotalAmount.ToString("0.00")</td>
+                  <td>
+                    <span class="badge @(sale.Status == "Cancelled" ? "bg-danger" : sale.Status == "Delivered" ? "bg-success" : "bg-primary") bg-opacity-10 @(sale.Status == "Cancelled" ? "text-danger" : sale.Status == "Delivered" ? "text-success" : "text-primary") px-3 py-2">
+                      @sale.Status
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <a asp-action="Invoice" asp-route-id="@sale.SaleId" class="btn btn-sm btn-outline-secondary rounded-3">
+                      View Invoice
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </div>
+</section>

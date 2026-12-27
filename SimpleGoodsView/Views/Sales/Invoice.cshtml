@@ -1,0 +1,72 @@
+﻿@model SimpleGoodsView.Models.InvoiceViewModel
+@{
+  ViewData["Title"] = $"Invoice #{Model.Sale.SaleId}";
+}
+
+<section class="py-4">
+  <div class="container" style="max-width: 800px;">
+    <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
+      <a asp-action="MyOrders" class="btn btn-outline-secondary rounded-3">
+        <i class="bi bi-arrow-left me-1"></i> Back to Orders
+      </a>
+      <button onclick="window.print()" class="btn btn-primary rounded-3">
+        <i class="bi bi-printer me-1"></i> Print Invoice
+      </button>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 p-4 p-lg-5">
+      <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4">
+        <div>
+          <h2 class="fw-bold text-primary mb-1">SimpleGoods</h2>
+          <p class="text-muted mb-0">Order Invoice</p>
+        </div>
+        <div class="text-end">
+          <h5 class="fw-bold mb-1">Invoice #@Model.Sale.SaleId</h5>
+          <p class="text-muted small mb-1">@Model.Sale.SaleDate.ToLocalTime().ToString("MMM dd, yyyy h:mm tt")</p>
+          <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-1">@Model.Sale.Status</span>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <h6 class="text-muted text-uppercase small fw-bold mb-1">Billed To</h6>
+        <p class="fw-semibold mb-0">@Model.Sale.CustomerName</p>
+        <p class="text-muted small mb-0">@Model.Sale.CustomerEmail</p>
+      </div>
+
+      <div class="table-responsive mb-4">
+        <table class="table align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th class="text-end">Unit Price</th>
+              <th class="text-center">Qty</th>
+              <th class="text-end">Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @foreach (var item in Model.Sale.Items)
+            {
+              <tr>
+                <td>@item.ProductName</td>
+                <td class="text-end">$@item.UnitPrice.ToString("0.00")</td>
+                <td class="text-center">@item.Quantity</td>
+                <td class="text-end fw-semibold">$@item.LineTotal.ToString("0.00")</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="border-top pt-3 text-end">
+        <h4 class="fw-bold mb-1">Total (USD): $@Model.Sale.TotalAmount.ToString("0.00")</h4>
+        @if (Model.TotalAmountBdt.HasValue)
+        {
+          <p class="text-muted mb-0">
+            Equivalent in BDT: <strong class="text-dark">৳@Model.TotalAmountBdt.Value.ToString("0.00")</strong>
+            <span class="small">(rate: @Model.UsdToBdtRate?.ToString("0.00"))</span>
+          </p>
+        }
+      </div>
+    </div>
+  </div>
+</section>
