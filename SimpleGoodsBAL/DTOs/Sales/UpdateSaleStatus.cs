@@ -6,6 +6,6 @@ namespace SimpleGoodsBAL.DTOs.Sales
     {
         [Required]
         [MaxLength(30)]
-        public string Status { get; set; } = string.Empty;
+        public string Status { get; set; } 
     }
 }

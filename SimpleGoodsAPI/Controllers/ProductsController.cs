@@ -40,7 +40,7 @@ namespace SimpleGoodsAPI.Controllers
         }
 
         [HttpPost]
-        public IActionResult Create([FromBody] SaveProductDto dto)
+        public IActionResult Create( SaveProductDto dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -50,7 +50,7 @@ namespace SimpleGoodsAPI.Controllers
         }
 
         [HttpPut("{id:int}")]
-        public IActionResult Update(int id, [FromBody] SaveProductDto dto)
+        public IActionResult Update(int id,  SaveProductDto dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);

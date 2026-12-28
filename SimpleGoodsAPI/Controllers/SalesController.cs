@@ -17,7 +17,7 @@ namespace SimpleGoodsAPI.Controllers
 
         // POST: api/Sales (Checkout)
         [HttpPost]
-        public IActionResult CreateSale([FromBody] CreateSaleDto dto)
+        public IActionResult CreateSale( CreateSaleDto dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -58,7 +58,7 @@ namespace SimpleGoodsAPI.Controllers
 
         // PATCH: api/Sales/{id}/status (Employee/Admin status update)
         [HttpPatch("{id:int}/status")]
-        public IActionResult UpdateStatus(int id, [FromBody] UpdateSaleStatusDto dto)
+        public IActionResult UpdateStatus(int id, UpdateSaleStatusDto dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);

@@ -16,11 +16,9 @@ namespace SimpleGoodsBAL.Repository
 
         public List<ProductResponseDto> GetAll()
         {
-            return _context.Products
-                .AsNoTracking()
+            var data = _context.Products
                 .Include(p => p.Category)
                 .Where(p => p.IsActive)
-                .OrderByDescending(p => p.CreatedAt)
                 .Select(p => new ProductResponseDto
                 {
                     ProductId = p.ProductId,
@@ -35,15 +33,15 @@ namespace SimpleGoodsBAL.Repository
                     CreatedAt = p.CreatedAt
                 })
                 .ToList();
+
+                return data;
         }
 
         public List<ProductResponseDto> GetByCategory(int categoryId)
         {
-            return _context.Products
-                .AsNoTracking()
+            var data = _context.Products
                 .Include(p => p.Category)
                 .Where(p => p.IsActive && p.CategoryId == categoryId)
-                .OrderByDescending(p => p.CreatedAt)
                 .Select(p => new ProductResponseDto
                 {
                     ProductId = p.ProductId,
@@ -58,12 +56,12 @@ namespace SimpleGoodsBAL.Repository
                     CreatedAt = p.CreatedAt
                 })
                 .ToList();
+                return data;
         }
 
         public ProductResponseDto? GetById(int id)
         {
-            return _context.Products
-                .AsNoTracking()
+            var data = _context.Products
                 .Include(p => p.Category)
                 .Where(p => p.ProductId == id)
                 .Select(p => new ProductResponseDto
@@ -80,6 +78,7 @@ namespace SimpleGoodsBAL.Repository
                     CreatedAt = p.CreatedAt
                 })
                 .FirstOrDefault();
+                return data;
         }
 
         public ProductResponseDto Create(SaveProductDto dto, int? createdByUserId = null)
@@ -94,7 +93,7 @@ namespace SimpleGoodsBAL.Repository
                 IsActive = dto.IsActive,
                 CategoryId = dto.CategoryId,
                 CreatedByUserId = createdByUserId,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.Now
             };
 
             _context.Products.Add(product);
@@ -104,7 +103,6 @@ namespace SimpleGoodsBAL.Repository
             if (product.CategoryId.HasValue)
             {
                 categoryName = _context.Categories
-                    .AsNoTracking()
                     .Where(c => c.CategoryId == product.CategoryId.Value)
                     .Select(c => c.Name)
                     .FirstOrDefault();
@@ -138,20 +136,21 @@ namespace SimpleGoodsBAL.Repository
             product.StockQuantity = dto.StockQuantity;
             product.IsActive = dto.IsActive;
             product.CategoryId = dto.CategoryId;
-            product.UpdatedAt = DateTime.UtcNow;
+            product.UpdatedAt = DateTime.Now;
 
+            _context.Products.Update(product);
             _context.SaveChanges();
             return true;
         }
 
         public bool Delete(int id)
         {
-            var product = _context.Products.Find(id);
+            var product = _context.Products.FirstOrDefault(x => x.ProductId == id);
             if (product == null)
                 return false;
 
             product.IsActive = false;
-            product.UpdatedAt = DateTime.UtcNow;
+            product.UpdatedAt = DateTime.Now;
             _context.SaveChanges();
             return true;
         }

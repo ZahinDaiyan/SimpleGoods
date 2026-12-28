@@ -9,7 +9,7 @@ namespace SimpleGoodsBAL.DTOs.Categories
     public class CategoryResponseDto
     {
         public int CategoryId { get; set; }
-        public string Name { get; set; } = string.Empty;
+        public string Name { get; set; } 
         public string? Description { get; set; }
         public bool IsActive { get; set; }
     }

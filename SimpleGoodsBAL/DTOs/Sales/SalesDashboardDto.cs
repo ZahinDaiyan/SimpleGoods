@@ -10,18 +10,4 @@
         public List<SaleResponseDto> RecentSales { get; set; } = new();
     }
 
-    public class TopSellingProductDto
-    {
-        public int ProductId { get; set; }
-        public string ProductName { get; set; } = string.Empty;
-        public int TotalQuantitySold { get; set; }
-        public decimal TotalRevenue { get; set; }
-    }
-
-    public class LowStockProductDto
-    {
-        public int ProductId { get; set; }
-        public string ProductName { get; set; } = string.Empty;
-        public int StockQuantity { get; set; }
-    }
 }
