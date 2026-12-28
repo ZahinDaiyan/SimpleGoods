@@ -18,40 +18,42 @@ namespace SimpleGoodsBAL.Repository
             _context = context;
         }
 
-        public async Task<(SaleResponseDto? Sale, string? Error)> CreateSaleAsync(CreateSaleDto dto)
+        public SaleResponseDto? CreateSale (CreateSaleDto dto)
         {
             if (dto.Items == null || dto.Items.Count == 0)
-                return (null, "Cart cannot be empty.");
+                return null;
 
-            var userExists = await _context.Users.AnyAsync(u => u.UserId == dto.UserId);
-            if (!userExists)
-                return (null, "User not found.");
+            var userExists = _context.Users
+                .FirstOrDefault(u => u.UserId == dto.UserId);
+            if (userExists == null)
+                return null;
 
-            // Combine duplicate ProductId rows if any were sent
             var groupedItems = dto.Items
                 .GroupBy(i => i.ProductId)
                 .Select(g => new { ProductId = g.Key, Quantity = g.Sum(x => x.Quantity) })
                 .ToList();
 
             var productIds = groupedItems.Select(i => i.ProductId).ToList();
-            var products = await _context.Products
+            var products = _context.Products
                 .Where(p => productIds.Contains(p.ProductId) && p.IsActive)
-                .ToDictionaryAsync(p => p.ProductId);
+                .ToDictionary(p => p.ProductId);
 
             decimal totalAmount = 0m;
             var saleItems = new List<SaleItem>();
 
             foreach (var item in groupedItems)
             {
+                if (item.Quantity <= 0)
+                    return null;
+
                 if (!products.TryGetValue(item.ProductId, out var product))
-                    return (null, $"Product with ID {item.ProductId} was not found or is inactive.");
+                    return null;
 
                 if (product.StockQuantity < item.Quantity)
-                    return (null, $"Insufficient stock for '{product.Name}'. Available: {product.StockQuantity}, requested: {item.Quantity}.");
+                    return null;
 
-                // Deduct stock and snapshot live price server-side
                 product.StockQuantity -= item.Quantity;
-                product.UpdatedAt = DateTime.UtcNow;
+                product.UpdatedAt = DateTime.Now;
 
                 var lineTotal = product.Price * item.Quantity;
                 totalAmount += lineTotal;
@@ -67,70 +69,69 @@ namespace SimpleGoodsBAL.Repository
             var sale = new Sale
             {
                 UserId = dto.UserId,
-                SaleDate = DateTime.UtcNow,
+                SaleDate = DateTime.Now,
                 TotalAmount = totalAmount,
                 Status = "Pending",
                 SaleItems = saleItems
             };
 
             _context.Sales.Add(sale);
-            await _context.SaveChangesAsync();
+            _context.SaveChanges();
 
-            var createdSale = await GetSaleByIdAsync(sale.SaleId);
-            return (createdSale, null);
+            return GetSaleById(sale.SaleId);
         }
 
-        public async Task<List<SaleResponseDto>> GetAllSalesAsync()
+        public List<SaleResponseDto> GetAllSales ()
         {
-            var sales = await _context.Sales
+            var sales = _context.Sales
                 .AsNoTracking()
                 .Include(s => s.User)
                 .Include(s => s.SaleItems)
                     .ThenInclude(si => si.Product)
                 .OrderByDescending(s => s.SaleDate)
-                .ToListAsync();
+                .ToList();
 
             return sales.Select(MapToResponseDto).ToList();
         }
 
-        public async Task<List<SaleResponseDto>> GetSalesByUserAsync(int userId)
+        public List<SaleResponseDto> GetSalesByUser(int userId)
         {
-            var sales = await _context.Sales
+            var sales = _context.Sales
                 .AsNoTracking()
                 .Where(s => s.UserId == userId)
                 .Include(s => s.User)
                 .Include(s => s.SaleItems)
                     .ThenInclude(si => si.Product)
                 .OrderByDescending(s => s.SaleDate)
-                .ToListAsync();
+                .ToList();
 
             return sales.Select(MapToResponseDto).ToList();
         }
 
-        public async Task<SaleResponseDto?> GetSaleByIdAsync(int saleId)
+        public SaleResponseDto? GetSaleById (int saleId)
         {
-            var sale = await _context.Sales
+            var sale = _context.Sales
                 .AsNoTracking()
                 .Include(s => s.User)
                 .Include(s => s.SaleItems)
                     .ThenInclude(si => si.Product)
-                .FirstOrDefaultAsync(s => s.SaleId == saleId);
+                .FirstOrDefault(s => s.SaleId == saleId);
 
             return sale == null ? null : MapToResponseDto(sale);
         }
 
-        public async Task<(bool Success, string? Error)> UpdateStatusAsync(int saleId, string newStatus)
+        public bool UpdateStatus(int saleId, string newStatus)
         {
             if (string.IsNullOrWhiteSpace(newStatus) || !AllowedStatuses.Contains(newStatus))
-                return (false, $"Invalid status. Allowed values: {string.Join(", ", AllowedStatuses)}.");
+                return false;
 
-            var sale = await _context.Sales
+            var sale = _context.Sales
                 .Include(s => s.SaleItems)
                     .ThenInclude(si => si.Product)
-                .FirstOrDefaultAsync(s => s.SaleId == saleId);
+                .FirstOrDefault(s => s.SaleId == saleId);
 
             if (sale == null)
-                return (false, "Sale not found.");
+                return false;
 
             // Normalize casing (e.g. "cancelled" -> "Cancelled")
             var normalizedStatus = AllowedStatuses.First(s => s.Equals(newStatus, StringComparison.OrdinalIgnoreCase));
@@ -138,7 +139,7 @@ namespace SimpleGoodsBAL.Repository
             if (sale.Status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase) &&
                 !normalizedStatus.Equals("Cancelled", StringComparison.OrdinalIgnoreCase))
             {
-                return (false, "Cannot reopen a cancelled order.");
+                return false;
             }
 
             // Restore stock if transitioning TO Cancelled
@@ -150,30 +151,30 @@ namespace SimpleGoodsBAL.Repository
                     if (item.Product != null)
                     {
                         item.Product.StockQuantity += item.Quantity;
-                        item.Product.UpdatedAt = DateTime.UtcNow;
+                        item.Product.UpdatedAt = DateTime.Now;
                     }
                 }
             }
 
             sale.Status = normalizedStatus;
-            await _context.SaveChangesAsync();
-            return (true, null);
+            _context.SaveChanges();
+            return true;
         }
 
-        public async Task<SalesDashboardDto> GetDashboardAsync(int lowStockThreshold = 10)
+        public SalesDashboardDto GetDashboard(int lowStockThreshold = 10)
         {
-            var totalRevenue = await _context.Sales
+            var totalRevenue = _context.Sales
                 .Where(s => s.Status != "Cancelled")
-                .SumAsync(s => (decimal?)s.TotalAmount) ?? 0m;
+                .Sum(s => (decimal?)s.TotalAmount) ?? 0m;
 
-            var totalOrders = await _context.Sales.CountAsync();
+            var totalOrders = _context.Sales.Count();
 
-            var ordersByStatus = await _context.Sales
+            var ordersByStatus = _context.Sales
                 .GroupBy(s => s.Status)
                 .Select(g => new { Status = g.Key, Count = g.Count() })
-                .ToDictionaryAsync(x => x.Status, x => x.Count);
+                .ToDictionary(x => x.Status, x => x.Count);
 
-            var topSellingProducts = await _context.SaleItems
+            var topSellingProducts = _context.SaleItems
                 .Where(si => si.Sale != null && si.Sale.Status != "Cancelled")
                 .GroupBy(si => new { si.ProductId, ProductName = si.Product != null ? si.Product.Name : "Unknown" })
                 .Select(g => new TopSellingProductDto
@@ -185,9 +186,9 @@ namespace SimpleGoodsBAL.Repository
                 })
                 .OrderByDescending(x => x.TotalQuantitySold)
                 .Take(5)
-                .ToListAsync();
+                .ToList();
 
-            var lowStockProducts = await _context.Products
+            var lowStockProducts = _context.Products
                 .AsNoTracking()
                 .Where(p => p.IsActive && p.StockQuantity <= lowStockThreshold)
                 .OrderBy(p => p.StockQuantity)
@@ -197,16 +198,16 @@ namespace SimpleGoodsBAL.Repository
                     ProductName = p.Name,
                     StockQuantity = p.StockQuantity
                 })
-                .ToListAsync();
+                .ToList();
 
-            var recentSalesEntities = await _context.Sales
+            var recentSalesEntities = _context.Sales
                 .AsNoTracking()
                 .Include(s => s.User)
                 .Include(s => s.SaleItems)
                     .ThenInclude(si => si.Product)
                 .OrderByDescending(s => s.SaleDate)
                 .Take(5)
-                .ToListAsync();
+                .ToList();
 
             return new SalesDashboardDto
             {

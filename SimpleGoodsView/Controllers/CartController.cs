@@ -57,7 +57,6 @@ namespace SimpleGoodsView.Controllers
             }
             catch
             {
-                // Fail gracefully if offline or API rate-limits
                 return null;
             }
         }
