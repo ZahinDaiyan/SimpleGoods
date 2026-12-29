@@ -55,22 +55,26 @@ namespace SimpleGoodsView.Controllers
         {
             try
             {
-                using var currencyClient = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
-                HttpResponseMessage response = currencyClient
-                    .GetAsync("https://api.frankfurter.app/latest?from=USD&to=BDT").Result;
-
+                using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+                var response = client.GetAsync("https://api.frankfurter.dev/v2/rate/usd/bdt").Result;
                 if (!response.IsSuccessStatusCode)
                     return null;
 
                 var json = response.Content.ReadAsStringAsync().Result;
-                var obj = JObject.Parse(json);
-                return obj["rates"]?["BDT"]?.Value<decimal>();
+                using var doc = System.Text.Json.JsonDocument.Parse(json);
+                if (doc.RootElement.TryGetProperty("rate", out var rateElement) &&
+                    rateElement.TryGetDecimal(out var rate))
+                {
+                    return rate;
+                }
+                return null;
             }
             catch
             {
                 return null;
             }
         }
+
 
         [HttpGet]
         [Route("")]
