@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using SimpleGoodsBAL.DTOs.Products;
-using SimpleGoodsBAL.DTOs.Sales;
+using SimpleGoodsBLL.DTOs.Products;
+using SimpleGoodsBLL.DTOs.Sales;
+using SimpleGoodsView.Attributes;
 using SimpleGoodsView.Models;
 
 namespace SimpleGoodsView.Controllers
@@ -20,9 +22,18 @@ namespace SimpleGoodsView.Controllers
             _httpClient.BaseAddress = baseAddress;
         }
 
-        private bool IsLoggedIn()
+        private void AttachAuthToken()
         {
-            return HttpContext.Session.GetString("IsLoggedIn") == "true";
+            var token = HttpContext.Session.GetString("AuthToken");
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                _httpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", token);
+            }
+            else
+            {
+                _httpClient.DefaultRequestHeaders.Authorization = null;
+            }
         }
 
         private List<CartItemViewModel> GetCartFromSession()
@@ -66,7 +77,6 @@ namespace SimpleGoodsView.Controllers
         [Route("Index")]
         public IActionResult Index()
         {
-
             var model = new CartViewModel
             {
                 Items = GetCartFromSession(),
@@ -80,7 +90,6 @@ namespace SimpleGoodsView.Controllers
         [Route("Add")]
         public IActionResult Add(int productId, int quantity = 1)
         {
-
             if (quantity < 1) quantity = 1;
 
             HttpResponseMessage response = _httpClient
@@ -132,7 +141,6 @@ namespace SimpleGoodsView.Controllers
         [Route("UpdateQuantity")]
         public IActionResult UpdateQuantity(int productId, int quantity)
         {
-
             var cart = GetCartFromSession();
             var item = cart.FirstOrDefault(i => i.ProductId == productId);
 
@@ -156,7 +164,6 @@ namespace SimpleGoodsView.Controllers
         [Route("Remove")]
         public IActionResult Remove(int productId)
         {
-
             var cart = GetCartFromSession();
             var item = cart.FirstOrDefault(i => i.ProductId == productId);
 
@@ -171,14 +178,9 @@ namespace SimpleGoodsView.Controllers
 
         [HttpPost]
         [Route("Checkout")]
+        [Role]
         public IActionResult Checkout()
         {
-            if (!IsLoggedIn())
-            {
-                TempData["Error"] = "Please log in to complete your order.";
-                return RedirectToAction("Login", "Account");
-            }
-
             var userId = HttpContext.Session.GetInt32("UserId");
             if (!userId.HasValue)
                 return RedirectToAction("Login", "Account");
@@ -200,6 +202,7 @@ namespace SimpleGoodsView.Controllers
                 }).ToList()
             };
 
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .PostAsJsonAsync($"{_httpClient.BaseAddress}/Sales", dto).Result;
 
@@ -213,7 +216,6 @@ namespace SimpleGoodsView.Controllers
             var data = response.Content.ReadAsStringAsync().Result;
             var createdSale = JsonConvert.DeserializeObject<SaleResponseDto>(data);
 
-            // Clear session cart after successful order
             HttpContext.Session.Remove(CartSessionKey);
 
             if (createdSale != null)

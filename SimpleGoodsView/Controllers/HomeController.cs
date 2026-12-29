@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using SimpleGoodsBAL.DTOs.Categories;
-using SimpleGoodsBAL.DTOs.Products;
+using SimpleGoodsBLL.DTOs.Categories;
+using SimpleGoodsBLL.DTOs.Products;
 
 namespace SimpleGoodsView.Controllers
 {
@@ -47,7 +47,7 @@ namespace SimpleGoodsView.Controllers
             return View(products);
         }
 
-        // Employee product list (Add & Edit only — fixed typo from EmploeeIndex)
+        // Employee product list (Add & Edit only ï¿½ fixed typo from EmploeeIndex)
         public IActionResult EmployeeIndex()
         {
             var products = FetchProducts();

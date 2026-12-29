@@ -1,12 +1,18 @@
-﻿@model List<SimpleGoodsBAL.DTOs.Products.ProductResponseDto>
+@model List<SimpleGoodsBLL.DTOs.Products.ProductResponseDto>
+@using System.Globalization
 @using Newtonsoft.Json
 @using SimpleGoodsView.Models
 
 @{
-  ViewData["Title"] = "Browse Products";
+  ViewData["Title"] = "Catalog";
 
-  var categories = ViewBag.Categories as List<SimpleGoodsBAL.DTOs.Categories.CategoryResponseDto> ?? new();
+  var categories = ViewBag.Categories as List<SimpleGoodsBLL.DTOs.Categories.CategoryResponseDto> ?? new();
   int? selectedCategoryId = ViewBag.SelectedCategoryId as int?;
+  var selectedCategoryName = selectedCategoryId.HasValue
+      ? categories.FirstOrDefault(c => c.CategoryId == selectedCategoryId.Value)?.Name
+      : null;
+
+  var pageHeading = selectedCategoryName ?? "Tech Catalog";
 
   var cartJson = Context.Session.GetString("ShoppingCart");
   var cartItems = string.IsNullOrEmpty(cartJson)
@@ -16,57 +22,6 @@
 
   var cartCount = cartItems.Sum(i => i.Quantity);
 }
-
-<style>
-  .sg-product-card {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    overflow: hidden;
-    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-  }
-
-    .sg-product-card:hover {
-      transform: translateY(-3px);
-      border-color: var(--sg-accent-border, #fde68a);
-      box-shadow: 0 12px 24px -12px rgba(217, 119, 6, 0.16);
-    }
-
-  .sg-product-image-wrap {
-    width: 100%;
-    height: 220px;
-    background-color: #f8fafc;
-    border-bottom: 1px solid #f1f5f9;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  .sg-product-image {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    padding: 16px;
-    transition: transform 0.25s ease;
-  }
-
-  .sg-product-card:hover .sg-product-image {
-    transform: scale(1.04);
-  }
-
-  .sg-cat-tag {
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    background: var(--sg-accent-soft, #fffbeb);
-    color: #92400e;
-    border: 1px solid var(--sg-accent-border, #fde68a);
-    border-radius: 6px;
-    padding: 0.2rem 0.55rem;
-  }
-</style>
 
 <section class="py-4">
   <div class="container">
@@ -91,10 +46,7 @@
 
     <!-- Page Header -->
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-      <div>
-        <h2 class="sg-title mb-1">Explore Products</h2>
-        <p class="sg-subtitle">Browse our catalog and filter by category.</p>
-      </div>
+      <h2 class="sg-title">@pageHeading</h2>
 
       <div class="d-flex gap-2">
         <a asp-controller="Sales" asp-action="MyOrders" class="btn sg-btn-ghost">
@@ -105,7 +57,7 @@
           <i class="bi bi-cart3 me-1"></i> Cart
           @if (cartCount > 0)
           {
-            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill sg-cart-badge">
               @cartCount
             </span>
           }
@@ -113,33 +65,50 @@
       </div>
     </div>
 
-    <!-- Search & Category Filters -->
-    <div class="row g-3 align-items-center mb-4">
-      <div class="col-md-5 col-lg-4">
-        <div class="input-group sg-input-group">
+    <!-- Unified Search, Sort & Category Toolbar -->
+    <div class="mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="input-group sg-input-group" style="max-width: 360px;">
           <span class="input-group-text">
             <i class="bi bi-search"></i>
           </span>
           <input type="text"
                  id="productSearch"
                  class="form-control"
-                 placeholder="Search products, categories, prices..." />
+                 placeholder="Search keyboards, mice, brands..." />
+        </div>
+
+        <div class="d-flex align-items-center gap-2 ms-sm-auto">
+          <select id="priceSort" class="form-select sg-sort-select" aria-label="Sort products by price">
+            <option value="default">Sort: Featured</option>
+            <option value="asc">Price: Low to High</option>
+            <option value="desc">Price: High to Low</option>
+          </select>
         </div>
       </div>
 
-      <div class="col-md-7 col-lg-8 d-flex flex-wrap gap-2">
-        <a asp-action="CustomerIndex"
-           class="sg-pill-filter @(selectedCategoryId == null ? "active" : "")">
-          All
-        </a>
-
-        @foreach (var cat in categories)
-        {
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex flex-wrap gap-2">
           <a asp-action="CustomerIndex"
-             asp-route-categoryId="@cat.CategoryId"
-             class="sg-pill-filter @(selectedCategoryId == cat.CategoryId ? "active" : "")">
-            @cat.Name
+             class="sg-pill-filter @(selectedCategoryId == null ? "active" : "")">
+            All
           </a>
+
+          @foreach (var cat in categories)
+          {
+            <a asp-action="CustomerIndex"
+               asp-route-categoryId="@cat.CategoryId"
+               class="sg-pill-filter @(selectedCategoryId == cat.CategoryId ? "active" : "")">
+              @cat.Name
+            </a>
+          }
+        </div>
+
+        @if (Model.Any())
+        {
+          <span class="small" style="color: var(--sg-text-muted); font-variant-numeric: tabular-nums;">
+            <span id="productCount">@Model.Count</span> products
+          </span>
         }
       </div>
     </div>
@@ -151,19 +120,27 @@
         <div class="sg-icon-box mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.4rem;">
           <i class="bi bi-box-seam"></i>
         </div>
-        <h5 class="fw-semibold mb-1">No products found</h5>
-        <p class="sg-subtitle mb-0">No products found in this category.</p>
+        <h5 class="fw-semibold mb-1">No products in this category</h5>
+        <a asp-action="CustomerIndex" class="btn sg-btn-ghost mt-3">View All Products</a>
       </div>
     }
     else
     {
       <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="productGrid">
-        @foreach (var item in Model)
+        @for (int i = 0; i < Model.Count; i++)
         {
-          <div class="col product-item">
+          var item = Model[i];
+          var categoryText = item.CategoryName ?? "Uncategorized";
+          var priceInvariant = item.Price.ToString("0.00", CultureInfo.InvariantCulture);
+          var searchBlob = $"{item.Name} {categoryText} {item.Description} {priceInvariant}".ToLowerInvariant();
+
+          <div class="col product-item"
+               data-index="@i"
+               data-price="@priceInvariant"
+               data-search="@searchBlob">
             <div class="sg-product-card h-100 d-flex flex-column">
 
-              <!-- Product Image (clickable) -->
+              <!-- Product Image -->
               <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
                  class="sg-product-image-wrap text-decoration-none">
                 @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
@@ -183,48 +160,42 @@
             </a>
 
             <!-- Product Details -->
-            <div class="p-4 d-flex flex-column flex-grow-1">
-              <span class="sg-cat-tag align-self-start mb-2">
-                @(item.CategoryName ?? "Uncategorized")
-              </span>
+            <div class="sg-product-body d-flex flex-column flex-grow-1">
+              <span class="sg-cat-label">@categoryText</span>
 
-              <h5 class="fw-semibold mb-2" style="font-size: 1.05rem;">
+              <h5 class="sg-product-title">
                 <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
-                   class="text-decoration-none" style="color: #0f172a;">
+                   class="text-decoration-none" style="color: inherit;">
                   @item.Name
                 </a>
               </h5>
 
-              <p class="text-secondary small flex-grow-1 mb-3" style="min-height: 40px; line-height: 1.5;">
+              <p class="sg-product-desc flex-grow-1">
                 @(string.IsNullOrWhiteSpace(item.Description)
                               ? "No description available."
                               : item.Description)
             </p>
 
                 <!-- Price & Stock -->
-                <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color: #f1f5f9 !important;">
-                  <span class="fs-5 fw-bold" style="color: #0f172a;">
-                    $@item.Price.ToString("0.00")
-                  </span>
+                <div class="d-flex justify-content-between align-items-baseline mt-auto mb-3">
+                  <span class="sg-price">$@item.Price.ToString("0.00")</span>
 
-              @if (item.StockQuantity > 0)
+              @if (item.StockQuantity <= 0)
                   {
-                    <span class="small fw-medium px-2 py-1 rounded-pill"
-                          style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0;">
-                      In stock: @item.StockQuantity
-                    </span>
+                    <span class="sg-stock-out">Out of stock</span>
+                  }
+                  else if (item.StockQuantity <= 5)
+                  {
+                    <span class="sg-stock-low">Only @item.StockQuantity left</span>
                   }
                   else
                   {
-                    <span class="small fw-medium px-2 py-1 rounded-pill"
-                          style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;">
-                      Out of stock
-                    </span>
+                    <span class="sg-stock-text">@item.StockQuantity in stock</span>
                   }
                 </div>
 
                 <!-- Add To Cart -->
-                <form asp-controller="Cart" asp-action="Add" method="post" class="mt-3">
+                <form asp-controller="Cart" asp-action="Add" method="post" class="js-add-to-cart-form">
                   <input type="hidden" name="productId" value="@item.ProductId" />
                   <input type="hidden" name="quantity" value="1" />
 
@@ -256,48 +227,67 @@
           <i class="bi bi-search"></i>
         </div>
         <h5 class="fw-semibold mb-1">No matching products</h5>
-        <p class="sg-subtitle mb-0">Try searching with a different keyword.</p>
-      </div>
-
-      <!-- Product Count -->
-      <div class="text-muted small mt-3">
-        Showing <span id="productCount">@Model.Count</span> of @Model.Count products
+        <p class="sg-subtitle">Try another keyword or clear your search.</p>
       </div>
     }
 
   </div>
 </section>
 
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const searchInput = document.getElementById("productSearch");
-    if (!searchInput) return;
+@section Scripts {
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const searchInput = document.getElementById("productSearch");
+      const sortSelect = document.getElementById("priceSort");
+      const grid = document.getElementById("productGrid");
+      const noResults = document.getElementById("noProductsFound");
+      const productCount = document.getElementById("productCount");
 
-    const products = document.querySelectorAll(".product-item");
-    const noResults = document.getElementById("noProductsFound");
-    const productCount = document.getElementById("productCount");
+      if (grid) {
+        const items = Array.from(grid.querySelectorAll(".product-item"));
 
-    searchInput.addEventListener("input", function () {
-      const searchValue = this.value.toLowerCase().trim();
-      let visibleCount = 0;
+        function updateGrid() {
+          const query = (searchInput ? searchInput.value : "").toLowerCase().trim();
+          const sortMode = sortSelect ? sortSelect.value : "default";
 
-      products.forEach(product => {
-        const productText = product.innerText.toLowerCase();
-        if (productText.includes(searchValue)) {
-          product.style.display = "";
-          visibleCount++;
-        } else {
-          product.style.display = "none";
+          const sorted = items.slice().sort((a, b) => {
+            if (sortMode === "asc") {
+              return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+            }
+            if (sortMode === "desc") {
+              return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+            }
+            return parseInt(a.dataset.index, 10) - parseInt(b.dataset.index, 10);
+          });
+
+          let visibleCount = 0;
+          sorted.forEach(item => {
+            const matches = item.dataset.search.includes(query);
+            item.style.display = matches ? "" : "none";
+            if (matches) visibleCount++;
+            grid.appendChild(item);
+          });
+
+          if (noResults) {
+            noResults.style.display = visibleCount === 0 ? "block" : "none";
+          }
+          if (productCount) {
+            productCount.textContent = visibleCount;
+          }
         }
+
+        if (searchInput) searchInput.addEventListener("input", updateGrid);
+        if (sortSelect) sortSelect.addEventListener("change", updateGrid);
+      }
+
+      document.querySelectorAll(".js-add-to-cart-form").forEach(form => {
+        form.addEventListener("submit", function () {
+          const btn = form.querySelector("button[type='submit']");
+          if (!btn || btn.disabled) return;
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Adding...';
+        });
       });
-
-      if (noResults) {
-        noResults.style.display = visibleCount === 0 ? "block" : "none";
-      }
-
-      if (productCount) {
-        productCount.textContent = visibleCount;
-      }
     });
-  });
-</script>
+  </script>
+}

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using SimpleGoodsBAL.DTOs.Auth;
-using SimpleGoodsBAL.Repository;
+using SimpleGoodsBLL.DTOs.Auth;
+using SimpleGoodsBLL.Repository;
 
 namespace SimpleGoodsAPI.Controllers
 {
@@ -13,11 +13,6 @@ namespace SimpleGoodsAPI.Controllers
         public AuthController(IAuthService authService)
         {
             _authService = authService;
-        }
-
-        private bool IsLoggedIn()
-        {
-            return HttpContext.Session.GetString("IsLoggedIn") == "true";
         }
 
         [HttpPost("register")]
@@ -37,20 +32,29 @@ namespace SimpleGoodsAPI.Controllers
             if (user == null)
                 return Unauthorized("Invalid email or password.");
 
-            HttpContext.Session.SetString("IsLoggedIn", "true");
-            HttpContext.Session.SetInt32("UserId", user.UserId);
-            HttpContext.Session.SetString("UserRoles", string.Join(",", user.Roles));
-
             return Ok(user);
         }
 
         [HttpPost("logout")]
         public IActionResult Logout()
         {
-            if (!IsLoggedIn())
+            var authHeader = Request.Headers.Authorization.FirstOrDefault();
+            string? token = null;
+
+            if (!string.IsNullOrWhiteSpace(authHeader) &&
+                authHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            {
+                token = authHeader["Bearer ".Length..].Trim();
+            }
+            else if (Request.Cookies.TryGetValue("AuthToken", out var cookieToken))
+            {
+                token = cookieToken;
+            }
+
+            if (string.IsNullOrWhiteSpace(token))
                 return Ok("Already logged out.");
 
-            HttpContext.Session.Clear();
+            _authService.Logout(token);
             return Ok("Logged out");
         }
     }

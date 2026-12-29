@@ -1,11 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using SimpleGoodsBAL.DTOs.Roles;
+using SimpleGoodsBLL.DTOs.Roles;
+using SimpleGoodsView.Attributes;
 using SimpleGoodsView.Models;
 
 namespace SimpleGoodsView.Controllers
 {
     [Route("Roles")]
+    [Role("Admin")]
     public class RolesController : Controller
     {
         Uri baseAddress = new Uri("http://localhost:5252/api");
@@ -17,26 +20,25 @@ namespace SimpleGoodsView.Controllers
             _httpClient.BaseAddress = baseAddress;
         }
 
-        private bool IsLoggedIn()
+        private void AttachAuthToken()
         {
-            return HttpContext.Session.GetString("IsLoggedIn") == "true";
-        }
-
-        private bool IsAdmin()
-        {
-            var roles = HttpContext.Session.GetString("UserRoles") ?? string.Empty;
-            return roles.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains("Admin");
+            var token = HttpContext.Session.GetString("AuthToken");
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                _httpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", token);
+            }
+            else
+            {
+                _httpClient.DefaultRequestHeaders.Authorization = null;
+            }
         }
 
         [Route("Index")]
         public IActionResult Index()
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-            if (!IsAdmin())
-                return RedirectToAction("Index", "Home");
-
             List<RoleViewModel> roles = new List<RoleViewModel>();
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient.GetAsync($"{_httpClient.BaseAddress}/Roles").Result;
 
             if (response.IsSuccessStatusCode)
@@ -50,14 +52,8 @@ namespace SimpleGoodsView.Controllers
 
         [HttpPost]
         [Route("AssignRole")]
-
         public IActionResult AssignRole(AssignRoleViewModel model)
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-            if (!IsAdmin())
-                return RedirectToAction("Index", "Home");
-
             if (!ModelState.IsValid)
                 return RedirectToAction("Index");
 
@@ -67,6 +63,7 @@ namespace SimpleGoodsView.Controllers
                 RoleId = model.RoleId
             };
 
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .PostAsJsonAsync($"{_httpClient.BaseAddress}/Roles/assign", dto).Result;
 
@@ -82,11 +79,6 @@ namespace SimpleGoodsView.Controllers
         [Route("RemoveRole")]
         public IActionResult RemoveRole(AssignRoleViewModel model)
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-            if (!IsAdmin())
-                return RedirectToAction("Index", "Home");
-
             if (!ModelState.IsValid)
                 return RedirectToAction("Index");
 
@@ -96,6 +88,7 @@ namespace SimpleGoodsView.Controllers
                 RoleId = model.RoleId
             };
 
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .PostAsJsonAsync($"{_httpClient.BaseAddress}/Roles/remove", dto).Result;
 

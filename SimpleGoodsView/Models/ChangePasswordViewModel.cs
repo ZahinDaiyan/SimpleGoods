@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using SimpleGoodsDAL.Attributes;
 
 namespace SimpleGoodsView.Models
 {
@@ -10,6 +11,7 @@ namespace SimpleGoodsView.Models
 
         [Required]
         [DataType(DataType.Password)]
+        [StrongPassword]
         public string NewPassword { get; set; } = string.Empty;
 
         [Required]

@@ -1,10 +1,10 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
-using SimpleGoodsBAL.DTOs.Products;
+using SimpleGoodsBLL.DTOs.Products;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
 
-namespace SimpleGoodsBAL.Repository
+namespace SimpleGoodsBLL.Repository
 {
     public class ProductService : IProductService
     {
@@ -69,7 +69,7 @@ namespace SimpleGoodsBAL.Repository
 
         public bool Update(int id, SaveProductDto dto)
         {
-            var product = _context.Products.Find(id);
+            var product = _context.Products.FirstOrDefault(p => p.ProductId == id);
             if (product == null)
                 return false;
 

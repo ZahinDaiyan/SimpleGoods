@@ -7,10 +7,10 @@ namespace SimpleGoodsDAL.Models
         public int CategoryId { get; set; }
 
         [Required]
-        [MaxLength(100)]
+        [StringLength(100)]
         public string Name { get; set; } = string.Empty;
 
-        [MaxLength(300)]
+        [StringLength(300)]
         public string? Description { get; set; }
 
         public bool IsActive { get; set; } = true;

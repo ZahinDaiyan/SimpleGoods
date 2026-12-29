@@ -13,6 +13,7 @@ namespace SimpleGoodsDAL.Models
         public int RoleId { get; set; }
 
         [Required]
+        [StringLength(100)]
         public string RoleName { get; set; }
 
         public List<UserRole> UserRoles { get; set; } = new List<UserRole>();

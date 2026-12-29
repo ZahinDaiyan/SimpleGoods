@@ -5,6 +5,7 @@ namespace SimpleGoodsView.Models
     public class EditProfileViewModel
     {
         [Required]
+        [StringLength(100)]
         public string UserName { get; set; } = string.Empty;
 
         [Required]

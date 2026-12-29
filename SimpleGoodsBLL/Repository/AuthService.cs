@@ -1,11 +1,11 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using SimpleGoodsBAL.DTOs.Auth;
+using SimpleGoodsBLL.DTOs.Auth;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
 
-namespace SimpleGoodsBAL.Repository
+namespace SimpleGoodsBLL.Repository
 {
     public class AuthService : IAuthService
     {
@@ -64,7 +64,42 @@ namespace SimpleGoodsBAL.Repository
             if (check == PasswordVerificationResult.Failed)
                 return null;
 
+            user.Token = Guid.NewGuid().ToString();
+            _dbContext.SaveChanges();
+
+            var response = _mapper.Map<UserResponseDto>(user);
+            response.Token = user.Token;
+            return response;
+        }
+
+        public UserResponseDto? GetUserByToken(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+                return null;
+
+            var user = _dbContext.Users
+                .Include(x => x.UserRoles)
+                    .ThenInclude(x => x.Role)
+                .FirstOrDefault(x => x.Token == token);
+
+            if (user == null)
+                return null;
+
             return _mapper.Map<UserResponseDto>(user);
+        }
+
+        public bool Logout(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+                return false;
+
+            var user = _dbContext.Users.FirstOrDefault(x => x.Token == token);
+            if (user == null)
+                return false;
+
+            user.Token = null;
+            _dbContext.SaveChanges();
+            return true;
         }
     }
 }

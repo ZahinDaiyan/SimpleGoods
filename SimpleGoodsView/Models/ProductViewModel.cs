@@ -1,5 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
-using SimpleGoodsBAL.DTOs.Categories;
+using Microsoft.AspNetCore.Http;
+using SimpleGoodsBLL.DTOs.Categories;
+using SimpleGoodsView.Attributes;
 using System.ComponentModel.DataAnnotations;
 
 namespace SimpleGoodsView.Models
@@ -9,15 +10,17 @@ namespace SimpleGoodsView.Models
         public int ProductId { get; set; }
 
         [Required]
-        [MaxLength(150)]
+        [StringLength(150)]
         public string Name { get; set; } = string.Empty;
 
-        [MaxLength(500)]
+        [StringLength(500)]
         public string? Description { get; set; }
 
-        [MaxLength(300)]
+        [StringLength(300)]
         public string? ImageUrl { get; set; }
 
+        [AllowedImageExtensions(new[] { ".jpg", ".jpeg", ".png", ".webp" })]
+        [MaxFileSize(2 * 1024 * 1024)]
         public IFormFile? ImageFile { get; set; }
 
         [Required]

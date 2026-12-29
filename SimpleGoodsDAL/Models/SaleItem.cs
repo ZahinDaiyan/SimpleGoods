@@ -24,6 +24,8 @@ namespace SimpleGoodsDAL.Models
         public int Quantity { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
+        [Required]
+        [Range(0, double.MaxValue)]
         public decimal UnitPrice { get; set; }
     }
 }

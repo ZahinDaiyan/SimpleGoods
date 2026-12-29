@@ -1,16 +1,16 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
-namespace SimpleGoodsBAL.DTOs.Categories
+namespace SimpleGoodsBLL.DTOs.Categories
 {
     public class CategoryDto
     {
         public int Id { get; set; }
 
         [Required]
-        [MaxLength(100)]
+        [StringLength(100)]
         public string Name { get; set; } 
 
-        [MaxLength(300)]
+        [StringLength(300)]
         public string? Description { get; set; }
 
         public bool IsActive { get; set; } = true;

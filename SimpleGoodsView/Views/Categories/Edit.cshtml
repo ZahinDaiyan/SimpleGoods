@@ -28,11 +28,13 @@
         <div class="mb-3">
           <label asp-for="Description" class="form-label fw-medium small text-secondary"></label>
           <textarea asp-for="Description" class="form-control rounded-3" rows="3"></textarea>
+          <span asp-validation-for="Description" class="text-danger small"></span>
         </div>
 
         <div class="form-check mb-4">
           <input asp-for="IsActive" class="form-check-input" />
           <label asp-for="IsActive" class="form-check-label fw-medium small text-secondary">Active</label>
+          <span asp-validation-for="IsActive" class="text-danger small"></span>
         </div>
 
         <div class="d-flex gap-2 pt-2 border-top" style="border-color: #f1f5f9 !important;">
@@ -43,3 +45,7 @@
     </div>
   </div>
 </section>
+
+@section Scripts {
+  <partial name="_ValidationScriptsPartial" />
+}

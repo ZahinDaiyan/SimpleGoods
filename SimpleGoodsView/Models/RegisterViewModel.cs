@@ -1,10 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using SimpleGoodsDAL.Attributes;
 
 namespace SimpleGoodsView.Models
 {
     public class RegisterViewModel
     {
         [Required]
+        [StringLength(100)]
         public string UserName { get; set; } = string.Empty;
 
         [Required]
@@ -13,6 +15,7 @@ namespace SimpleGoodsView.Models
 
         [Required]
         [DataType(DataType.Password)]
+        [StrongPassword]
         public string Password { get; set; } = string.Empty;
     }
 }

@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using SimpleGoodsBAL.DTOs.Users;
-using SimpleGoodsBAL.Repository;
+using Microsoft.AspNetCore.Mvc;
+using SimpleGoodsAPI.Attributes;
+using SimpleGoodsBLL.DTOs.Auth;
+using SimpleGoodsBLL.DTOs.Users;
+using SimpleGoodsBLL.Repository;
 
 namespace SimpleGoodsAPI.Controllers
 {
@@ -15,41 +17,25 @@ namespace SimpleGoodsAPI.Controllers
             _userService = userService;
         }
 
-        private bool IsLoggedIn()
-        {
-            return HttpContext.Session.GetString("IsLoggedIn") == "true";
-        }
+        private UserResponseDto? CurrentUser =>
+            HttpContext.Items["CurrentUser"] as UserResponseDto;
 
-        private int? GetCurrentUserId()
-        {
-            return HttpContext.Session.GetInt32("UserId");
-        }
-
-        private bool IsAdmin()
-        {
-            var roles = HttpContext.Session.GetString("UserRoles") ?? string.Empty;
-            return roles.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains("Admin");
-        }
+        private bool IsAdmin =>
+            CurrentUser?.Roles.Any(r =>
+                string.Equals(r, "Admin", StringComparison.OrdinalIgnoreCase)) == true;
 
         [HttpGet]
+        [Role("Admin")]
         public IActionResult GetAllUsers()
         {
-            if (!IsLoggedIn())
-                return Unauthorized("Please log in first.");
-
-            if (!IsAdmin())
-                return Forbid();
-
             return Ok(_userService.GetAllUsers());
         }
 
         [HttpGet("{id}")]
+        [Role]
         public IActionResult GetUserById(int id)
         {
-            if (!IsLoggedIn())
-                return Unauthorized("Please log in first.");
-
-            if (!IsAdmin() && GetCurrentUserId() != id)
+            if (!IsAdmin && CurrentUser?.UserId != id)
                 return Forbid();
 
             var user = _userService.GetUserById(id);
@@ -60,12 +46,10 @@ namespace SimpleGoodsAPI.Controllers
         }
 
         [HttpPut("{id}/profile")]
+        [Role]
         public IActionResult UpdateProfile(int id, EditUserDto dto)
         {
-            if (!IsLoggedIn())
-                return Unauthorized("Please log in first.");
-
-            if (GetCurrentUserId() != id)
+            if (CurrentUser?.UserId != id)
                 return Forbid();
 
             var updated = _userService.UpdateProfile(id, dto);
@@ -76,12 +60,10 @@ namespace SimpleGoodsAPI.Controllers
         }
 
         [HttpPut("{id}/password")]
+        [Role]
         public IActionResult ChangePassword(int id, ChangePasswordDto dto)
         {
-            if (!IsLoggedIn())
-                return Unauthorized("Please log in first.");
-
-            if (GetCurrentUserId() != id)
+            if (CurrentUser?.UserId != id)
                 return Forbid();
 
             var changed = _userService.ChangePassword(id, dto);

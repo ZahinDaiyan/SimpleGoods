@@ -1,9 +1,9 @@
-﻿using AutoMapper;
-using SimpleGoodsBAL.DTOs.Roles;
+using AutoMapper;
+using SimpleGoodsBLL.DTOs.Roles;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
 
-namespace SimpleGoodsBAL.Repository
+namespace SimpleGoodsBLL.Repository
 {
     public class RoleService : IRoleService
     {

@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using SimpleGoodsBAL.Repository;
+using SimpleGoodsBLL.Repository;
 using SimpleGoodsDAL.Data;
 using Microsoft.AspNetCore.Identity;
 using SimpleGoodsDAL.Models;
-using SimpleGoodsBAL.Mappings;
+using SimpleGoodsBLL.Mappings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +17,6 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<ISaleService, SaleService>();
 builder.Services.AddScoped<PasswordHasher<User>>();
-builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddEndpointsApiExplorer();

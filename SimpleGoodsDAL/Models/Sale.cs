@@ -17,10 +17,12 @@ namespace SimpleGoodsDAL.Models
         public DateTime SaleDate { get; set; } = DateTime.UtcNow;
 
         [Column(TypeName = "decimal(18,2)")]
+        [Required]
+        [Range(0, double.MaxValue)]
         public decimal TotalAmount { get; set; }
 
         [Required]
-        [MaxLength(30)]
+        [StringLength(30)]
         public string Status { get; set; } = "Pending";
 
         public List<SaleItem> SaleItems { get; set; } = new List<SaleItem>();

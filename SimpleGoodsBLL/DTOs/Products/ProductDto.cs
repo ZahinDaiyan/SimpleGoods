@@ -1,24 +1,26 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
-namespace SimpleGoodsBAL.DTOs.Products
+namespace SimpleGoodsBLL.DTOs.Products
 {
     public class ProductDto
     {
         public int Id { get; set; }
 
         [Required]
-        [MaxLength(150)]
+        [StringLength(150)]
         public string Name { get; set; } 
 
-        [MaxLength(500)]
+        [StringLength(500)]
         public string? Description { get; set; }
 
-        [MaxLength(300)]
+        [StringLength(300)]
         public string? ImageUrl { get; set; }
 
-        [Range(0, double.MaxValue)]
+        [Required]
+        [Range(0.01, double.MaxValue, ErrorMessage = "Price must be greater than 0.")]
         public decimal Price { get; set; }
 
+        [Required]
         [Range(0, int.MaxValue)]
         public int StockQuantity { get; set; }
 

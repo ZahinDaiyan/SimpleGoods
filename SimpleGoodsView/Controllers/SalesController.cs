@@ -1,8 +1,10 @@
-﻿using System.Text;
+using System.Net.Http.Headers;
+using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using SimpleGoodsBAL.DTOs.Sales;
+using SimpleGoodsBLL.DTOs.Sales;
+using SimpleGoodsView.Attributes;
 using SimpleGoodsView.Models;
 
 namespace SimpleGoodsView.Controllers
@@ -19,11 +21,6 @@ namespace SimpleGoodsView.Controllers
             _httpClient.BaseAddress = baseAddress;
         }
 
-        private bool IsLoggedIn()
-        {
-            return HttpContext.Session.GetString("IsLoggedIn") == "true";
-        }
-
         private bool IsAdmin()
         {
             var roles = HttpContext.Session.GetString("UserRoles") ?? string.Empty;
@@ -34,6 +31,20 @@ namespace SimpleGoodsView.Controllers
         {
             var roles = HttpContext.Session.GetString("UserRoles") ?? string.Empty;
             return roles.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains("Employee");
+        }
+
+        private void AttachAuthToken()
+        {
+            var token = HttpContext.Session.GetString("AuthToken");
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                _httpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", token);
+            }
+            else
+            {
+                _httpClient.DefaultRequestHeaders.Authorization = null;
+            }
         }
 
         private decimal? FetchUsdToBdtRate()
@@ -60,16 +71,15 @@ namespace SimpleGoodsView.Controllers
         // Customer: Own order history
         [HttpGet]
         [Route("MyOrders")]
+        [Role]
         public IActionResult MyOrders()
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-
             var userId = HttpContext.Session.GetInt32("UserId");
             if (!userId.HasValue)
                 return RedirectToAction("Login", "Account");
 
             List<SaleResponseDto> sales = new();
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .GetAsync($"{_httpClient.BaseAddress}/Sales/user/{userId.Value}").Result;
 
@@ -85,11 +95,10 @@ namespace SimpleGoodsView.Controllers
         // Customer/Employee/Admin: Printable Invoice with live BDT total
         [HttpGet]
         [Route("Invoice/{id:int}")]
+        [Role]
         public IActionResult Invoice(int id)
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .GetAsync($"{_httpClient.BaseAddress}/Sales/{id}").Result;
 
@@ -118,12 +127,11 @@ namespace SimpleGoodsView.Controllers
         // Employee & Admin: View all incoming orders
         [HttpGet]
         [Route("Manage")]
-       public IActionResult Manage()
+        [Role("Admin", "Employee")]
+        public IActionResult Manage()
         {
-            if (!IsLoggedIn() || (!IsAdmin() && !IsEmployee()))
-                return RedirectToAction("Login", "Account");
-
             List<SaleResponseDto> sales = new();
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .GetAsync($"{_httpClient.BaseAddress}/Sales").Result;
 
@@ -139,17 +147,16 @@ namespace SimpleGoodsView.Controllers
         // Employee & Admin: Update order status (PATCH)
         [HttpPost]
         [Route("UpdateStatus")]
+        [Role("Admin", "Employee")]
         public IActionResult UpdateStatus(int saleId, string status)
         {
-            if (!IsLoggedIn() || (!IsAdmin() && !IsEmployee()))
-                return RedirectToAction("Login", "Account");
-
             var dto = new UpdateSaleStatusDto { Status = status };
             var content = new StringContent(
                 JsonConvert.SerializeObject(dto),
                 Encoding.UTF8,
                 "application/json");
 
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .PatchAsync($"{_httpClient.BaseAddress}/Sales/{saleId}/status", content).Result;
 
@@ -164,12 +171,11 @@ namespace SimpleGoodsView.Controllers
         // Admin-only: Financial & Sales Dashboard
         [HttpGet]
         [Route("Dashboard")]
+        [Role("Admin")]
         public IActionResult Dashboard(int lowStockThreshold = 10)
         {
-            if (!IsLoggedIn() || !IsAdmin())
-                return RedirectToAction("Login", "Account");
-
             SalesDashboardDto dashboard = new();
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .GetAsync($"{_httpClient.BaseAddress}/Sales/dashboard?lowStockThreshold={lowStockThreshold}").Result;
 

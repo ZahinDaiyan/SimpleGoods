@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using SimpleGoodsBAL.DTOs.Categories;
-using SimpleGoodsBAL.DTOs.Products;
+using SimpleGoodsBLL.DTOs.Categories;
+using SimpleGoodsBLL.DTOs.Products;
+using SimpleGoodsView.Attributes;
 using SimpleGoodsView.Models;
 
 namespace SimpleGoodsView.Controllers
@@ -20,21 +22,24 @@ namespace SimpleGoodsView.Controllers
             _env = env;
         }
 
-        private bool IsLoggedIn()
-        {
-            return HttpContext.Session.GetString("IsLoggedIn") == "true";
-        }
-
         private bool IsAdmin()
         {
             var roles = HttpContext.Session.GetString("UserRoles") ?? string.Empty;
             return roles.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains("Admin");
         }
 
-        private bool IsEmployee()
+        private void AttachAuthToken()
         {
-            var roles = HttpContext.Session.GetString("UserRoles") ?? string.Empty;
-            return roles.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains("Employee");
+            var token = HttpContext.Session.GetString("AuthToken");
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                _httpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", token);
+            }
+            else
+            {
+                _httpClient.DefaultRequestHeaders.Authorization = null;
+            }
         }
 
         private List<CategoryResponseDto> FetchCategories()
@@ -82,11 +87,9 @@ namespace SimpleGoodsView.Controllers
         [HttpGet]
         [Route("")]
         [Route("Index")]
+        [Role("Admin", "Employee")]
         public IActionResult Index()
         {
-            if (!IsLoggedIn() || (!IsAdmin() && !IsEmployee()))
-                return RedirectToAction("Login", "Account");
-
             List<ProductResponseDto> products = new();
             HttpResponseMessage response = _httpClient
                 .GetAsync($"{_httpClient.BaseAddress}/Products").Result;
@@ -121,11 +124,9 @@ namespace SimpleGoodsView.Controllers
 
         [HttpGet]
         [Route("Create")]
+        [Role("Admin", "Employee")]
         public IActionResult Create()
         {
-            if (!IsLoggedIn() || (!IsAdmin() && !IsEmployee()))
-                return RedirectToAction("Login", "Account");
-
             var model = new ProductViewModel
             {
                 Categories = FetchCategories()
@@ -136,11 +137,9 @@ namespace SimpleGoodsView.Controllers
 
         [HttpPost]
         [Route("Create")]
+        [Role("Admin", "Employee")]
         public IActionResult Create(ProductViewModel model)
         {
-            if (!IsLoggedIn() || (!IsAdmin() && !IsEmployee()))
-                return RedirectToAction("Login", "Account");
-
             if (!ModelState.IsValid)
             {
                 model.Categories = FetchCategories();
@@ -162,6 +161,7 @@ namespace SimpleGoodsView.Controllers
                 CategoryId = model.CategoryId
             };
 
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .PostAsJsonAsync($"{_httpClient.BaseAddress}/Products", dto).Result;
 
@@ -175,11 +175,9 @@ namespace SimpleGoodsView.Controllers
 
         [HttpGet]
         [Route("Edit/{id:int}")]
+        [Role("Admin", "Employee")]
         public IActionResult Edit(int id)
         {
-            if (!IsLoggedIn() || (!IsAdmin() && !IsEmployee()))
-                return RedirectToAction("Login", "Account");
-
             HttpResponseMessage response = _httpClient.GetAsync($"{_httpClient.BaseAddress}/Products/{id}").Result;
             if (!response.IsSuccessStatusCode)
                 return IsAdmin() ? RedirectToAction("Index", "Home") : RedirectToAction("EmployeeIndex", "Home");
@@ -207,11 +205,9 @@ namespace SimpleGoodsView.Controllers
 
         [HttpPost]
         [Route("Edit/{id:int}")]
+        [Role("Admin", "Employee")]
         public IActionResult Edit(int id, ProductViewModel model)
         {
-            if (!IsLoggedIn() || (!IsAdmin() && !IsEmployee()))
-                return RedirectToAction("Login", "Account");
-
             if (!ModelState.IsValid)
             {
                 model.Categories = FetchCategories();
@@ -239,6 +235,7 @@ namespace SimpleGoodsView.Controllers
                 CategoryId = model.CategoryId
             };
 
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .PutAsJsonAsync($"{_httpClient.BaseAddress}/Products/{id}", dto).Result;
 
@@ -252,11 +249,10 @@ namespace SimpleGoodsView.Controllers
 
         [HttpPost]
         [Route("Delete/{id:int}")]
+        [Role("Admin")]
         public IActionResult Delete(int id)
         {
-            if (!IsLoggedIn() || !IsAdmin())
-                return RedirectToAction("Login", "Account");
-
+            AttachAuthToken();
             _httpClient.DeleteAsync($"{_httpClient.BaseAddress}/Products/{id}").Wait();
             return RedirectToAction("Index", "Products");
         }

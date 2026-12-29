@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using SimpleGoodsBAL.DTOs.Users;
+using SimpleGoodsBLL.DTOs.Users;
+using SimpleGoodsView.Attributes;
 using SimpleGoodsView.Models;
 
 namespace SimpleGoodsView.Controllers
@@ -17,8 +19,6 @@ namespace SimpleGoodsView.Controllers
             _httpClient.BaseAddress = baseAddress;
         }
 
-        private bool IsLoggedIn() => HttpContext.Session.GetString("IsLoggedIn") == "true";
-
         private int? GetCurrentUserId() => HttpContext.Session.GetInt32("UserId");
 
         private bool IsAdmin()
@@ -27,15 +27,26 @@ namespace SimpleGoodsView.Controllers
             return roles.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains("Admin");
         }
 
+        private void AttachAuthToken()
+        {
+            var token = HttpContext.Session.GetString("AuthToken");
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                _httpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", token);
+            }
+            else
+            {
+                _httpClient.DefaultRequestHeaders.Authorization = null;
+            }
+        }
+
         [Route("Index")]
+        [Role("Admin")]
         public IActionResult Index()
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-            if (!IsAdmin())
-                return RedirectToAction("Index", "Home");
-
             List<UserViewModel> users = new List<UserViewModel>();
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient.GetAsync($"{_httpClient.BaseAddress}/Users").Result;
 
             if (response.IsSuccessStatusCode)
@@ -53,15 +64,14 @@ namespace SimpleGoodsView.Controllers
         }
 
         [Route("Details/{id}")]
+        [Role]
         public IActionResult Details(int id)
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-
             var currentUserId = GetCurrentUserId();
             if (!IsAdmin() && currentUserId != id)
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("AccessDenied", "Account");
 
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient.GetAsync($"{_httpClient.BaseAddress}/Users/{id}").Result;
             if (!response.IsSuccessStatusCode)
             {
@@ -81,15 +91,14 @@ namespace SimpleGoodsView.Controllers
 
         [HttpGet]
         [Route("EditProfile")]
+        [Role]
         public IActionResult EditProfile()
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-
             var currentUserId = GetCurrentUserId();
             if (currentUserId == null)
                 return RedirectToAction("Login", "Account");
 
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient.GetAsync($"{_httpClient.BaseAddress}/Users/{currentUserId}").Result;
             if (!response.IsSuccessStatusCode)
             {
@@ -114,11 +123,9 @@ namespace SimpleGoodsView.Controllers
         [HttpPost]
         [Route("EditProfile")]
         [ValidateAntiForgeryToken]
+        [Role]
         public IActionResult EditProfile(EditProfileViewModel model)
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-
             var currentUserId = GetCurrentUserId();
             if (currentUserId == null)
                 return RedirectToAction("Login", "Account");
@@ -132,6 +139,7 @@ namespace SimpleGoodsView.Controllers
                 EmailAddress = model.EmailAddress
             };
 
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .PutAsJsonAsync($"{_httpClient.BaseAddress}/Users/{currentUserId}/profile", dto).Result;
 
@@ -147,22 +155,18 @@ namespace SimpleGoodsView.Controllers
 
         [HttpGet]
         [Route("ChangePassword")]
+        [Role]
         public IActionResult ChangePassword()
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-
             return View();
         }
 
         [HttpPost]
         [Route("ChangePassword")]
         [ValidateAntiForgeryToken]
+        [Role]
         public IActionResult ChangePassword(ChangePasswordViewModel model)
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
-
             var currentUserId = GetCurrentUserId();
             if (currentUserId == null)
                 return RedirectToAction("Login", "Account");
@@ -176,6 +180,7 @@ namespace SimpleGoodsView.Controllers
                 NewPassword = model.NewPassword
             };
 
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .PutAsJsonAsync($"{_httpClient.BaseAddress}/Users/{currentUserId}/password", dto).Result;
 

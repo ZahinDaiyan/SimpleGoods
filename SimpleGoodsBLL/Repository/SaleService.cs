@@ -1,10 +1,10 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
-using SimpleGoodsBAL.DTOs.Sales;
+using SimpleGoodsBLL.DTOs.Sales;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
 
-namespace SimpleGoodsBAL.Repository
+namespace SimpleGoodsBLL.Repository
 {
     public class SaleService : ISaleService
     {
@@ -87,7 +87,6 @@ namespace SimpleGoodsBAL.Repository
         public List<SaleResponseDto> GetAllSales()
         {
             var sales = _context.Sales
-                .AsNoTracking()
                 .Include(s => s.User)
                 .Include(s => s.SaleItems)
                     .ThenInclude(si => si.Product)
@@ -100,7 +99,6 @@ namespace SimpleGoodsBAL.Repository
         public List<SaleResponseDto> GetSalesByUser(int userId)
         {
             var sales = _context.Sales
-                .AsNoTracking()
                 .Where(s => s.UserId == userId)
                 .Include(s => s.User)
                 .Include(s => s.SaleItems)
@@ -114,7 +112,6 @@ namespace SimpleGoodsBAL.Repository
         public SaleResponseDto? GetSaleById(int saleId)
         {
             var sale = _context.Sales
-                .AsNoTracking()
                 .Include(s => s.User)
                 .Include(s => s.SaleItems)
                     .ThenInclude(si => si.Product)
@@ -190,13 +187,11 @@ namespace SimpleGoodsBAL.Repository
                 .ToList();
 
             var lowStockProducts = _context.Products
-                .AsNoTracking()
                 .Where(p => p.IsActive && p.StockQuantity <= lowStockThreshold)
                 .OrderBy(p => p.StockQuantity)
                 .ToList();
 
             var recentSalesEntities = _context.Sales
-                .AsNoTracking()
                 .Include(s => s.User)
                 .Include(s => s.SaleItems)
                     .ThenInclude(si => si.Product)

@@ -10,14 +10,21 @@
   <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
   <link rel="stylesheet" href="~/SimpleGoodsView.styles.css" asp-append-version="true" />
 
+  <!-- Typography (optional: remove if you prefer offline system fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" />
+
   <!-- Bootstrap Icons -->
   <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
   <style>
     body {
-      background-color: #f8fafc;
-      color: #0f172a;
+      font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--sg-surface-alt);
+      color: var(--sg-text);
       display: flex;
       flex-direction: column;
       min-height: 100vh;
@@ -27,7 +34,7 @@
     .sg-navbar {
       background-color: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(8px);
-      border-bottom: 1px solid #e2e8f0;
+      border-bottom: 1px solid var(--sg-border);
       padding: 0.75rem 0;
     }
 
@@ -44,21 +51,21 @@
       align-items: center;
       gap: 0.5rem;
       font-weight: 700;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       letter-spacing: -0.02em;
-      color: #0f172a;
+      color: var(--sg-text);
       text-decoration: none;
     }
 
       .sg-brand:hover {
-        color: #0f172a;
+        color: var(--sg-text);
       }
 
     .sg-brand-badge {
       width: 32px;
       height: 32px;
       border-radius: 8px;
-      background: #0f172a;
+      background: var(--sg-navy);
       color: #ffffff;
       display: inline-flex;
       align-items: center;
@@ -73,23 +80,30 @@
       gap: 0.25rem;
       background: #f1f5f9;
       padding: 0.25rem;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
+      border-radius: var(--sg-radius-control);
+      border: 1px solid var(--sg-border);
     }
 
     .sg-nav-link {
       font-size: 0.875rem;
       font-weight: 500;
-      color: #475569;
+      color: var(--sg-text-body);
       text-decoration: none;
       padding: 0.35rem 0.9rem;
       border-radius: 7px;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
 
       .sg-nav-link:hover {
-        color: #0f172a;
-        background-color: #ffffff;
+        color: var(--sg-text);
+        background-color: rgba(255, 255, 255, 0.7);
+      }
+
+      .sg-nav-link.active {
+        color: var(--sg-text);
+        background-color: var(--sg-surface);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
       }
 
     .sg-nav-actions {
@@ -104,9 +118,9 @@
       gap: 0.45rem;
       font-size: 0.85rem;
       font-weight: 500;
-      color: #0f172a;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      color: var(--sg-text);
+      background: var(--sg-surface);
+      border: 1px solid var(--sg-border);
       border-radius: 8px;
       padding: 0.4rem 0.75rem;
       text-decoration: none;
@@ -115,8 +129,8 @@
 
       .sg-profile-btn:hover {
         background: #f1f5f9;
-        border-color: #cbd5e1;
-        color: #0f172a;
+        border-color: var(--sg-border-strong);
+        color: var(--sg-text);
       }
 
     .sg-logout-btn {
@@ -125,7 +139,7 @@
       gap: 0.4rem;
       font-size: 0.85rem;
       font-weight: 500;
-      color: #64748b;
+      color: var(--sg-text-muted);
       background: transparent;
       border: 1px solid transparent;
       border-radius: 8px;
@@ -142,10 +156,10 @@
     /* Footer */
     .sg-footer {
       margin-top: auto;
-      background-color: #ffffff;
-      border-top: 1px solid #e2e8f0;
+      background-color: var(--sg-surface);
+      border-top: 1px solid var(--sg-border);
       padding: 2.5rem 0 1.5rem;
-      color: #64748b;
+      color: var(--sg-text-muted);
       font-size: 0.875rem;
     }
 
@@ -154,12 +168,12 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #0f172a;
+      color: var(--sg-text);
       margin-bottom: 0.85rem;
     }
 
     .sg-footer-link {
-      color: #64748b;
+      color: var(--sg-text-muted);
       text-decoration: none;
       display: inline-flex;
       align-items: center;
@@ -169,16 +183,16 @@
     }
 
       .sg-footer-link:hover {
-        color: #0f172a;
+        color: var(--sg-text);
       }
 
     .sg-social-btn {
       width: 34px;
       height: 34px;
       border-radius: 8px;
-      border: 1px solid #e2e8f0;
-      background: #f8fafc;
-      color: #475569;
+      border: 1px solid var(--sg-border);
+      background: var(--sg-surface-alt);
+      color: var(--sg-text-body);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -187,8 +201,8 @@
     }
 
       .sg-social-btn:hover {
-        background: #0f172a;
-        border-color: #0f172a;
+        background: var(--sg-navy);
+        border-color: var(--sg-navy);
         color: #ffffff;
       }
 
@@ -253,11 +267,22 @@
     }
 
     var userId = Context.Session.GetInt32("UserId");
+
+    string currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    bool isHomeActive =
+    string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase) &&
+    string.Equals(currentAction, homeAction, StringComparison.OrdinalIgnoreCase);
+
+    bool isAboutActive =
+    string.Equals(currentController, "Home", StringComparison.OrdinalIgnoreCase) &&
+    string.Equals(currentAction, "AboutUs", StringComparison.OrdinalIgnoreCase);
   }
 
   <!-- Navbar -->
-  <header>
-    <nav class="sg-navbar sticky-top">
+  <header class="sticky-top">
+    <nav class="sg-navbar">
       <div class="container">
         <div class="sg-nav-grid">
 
@@ -275,14 +300,14 @@
 
           <!-- Center: Home & About -->
           <div class="sg-nav-center">
-            <a class="sg-nav-link"
+            <a class="sg-nav-link @(isHomeActive ? "active" : "")"
                asp-controller="Home"
                asp-action="@homeAction">
               <i class="bi bi-house me-1"></i>
               Home
             </a>
 
-            <a class="sg-nav-link"
+            <a class="sg-nav-link @(isAboutActive ? "active" : "")"
                asp-controller="Home"
                asp-action="AboutUs">
               <i class="bi bi-info-circle me-1"></i>
@@ -290,7 +315,7 @@
             </a>
           </div>
 
-          <!-- Right: Profile Icon + My Profile + Logout -->
+          <!-- Right: Profile / Auth -->
           <div class="sg-nav-actions justify-content-end">
             @if (isLoggedIn)
             {
@@ -320,15 +345,6 @@
                 <i class="bi bi-box-arrow-in-right"></i>
                 <span>Login</span>
               </a>
-
-              @*
-              <a asp-controller="Account"
-                 asp-action="Register"
-                 class="sg-profile-btn">
-                <i class="bi bi-person-plus"></i>
-                <span>Register</span>
-              </a>
-              *@
             }
           </div>
 
@@ -345,7 +361,7 @@
   </div>
 
   <!-- Footer -->
-  <footer class="sg-footer mt-4">
+  <footer class="sg-footer mt-5">
     <div class="container">
       <div class="row g-4">
         <div class="col-md-4">
@@ -354,7 +370,7 @@
             <span>SimpleGoods</span>
           </div>
           <p class="mb-3" style="max-width: 280px; line-height: 1.55;">
-            Everyday essentials, cleanly organized. Simple inventory and order management built for speed.
+            Mechanical keyboards, mice, audio, and desk gear with live stock counts.
           </p>
           <div class="d-flex gap-2">
             <a href="#" class="sg-social-btn" aria-label="GitHub"><i class="bi bi-github"></i></a>

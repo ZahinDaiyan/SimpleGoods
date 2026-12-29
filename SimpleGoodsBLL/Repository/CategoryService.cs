@@ -1,9 +1,9 @@
-﻿using AutoMapper;
-using SimpleGoodsBAL.DTOs.Categories;
+using AutoMapper;
+using SimpleGoodsBLL.DTOs.Categories;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
 
-namespace SimpleGoodsBAL.Repository
+namespace SimpleGoodsBLL.Repository
 {
     public class CategoryService : ICategoryService
     {
@@ -56,7 +56,8 @@ namespace SimpleGoodsBAL.Repository
 
         public bool Delete(int id)
         {
-            var category = _context.Categories.Find(id);
+            var category = _context.Categories.FirstOrDefault(c => c.CategoryId == id);
+
             if (category == null)
                 return false;
 

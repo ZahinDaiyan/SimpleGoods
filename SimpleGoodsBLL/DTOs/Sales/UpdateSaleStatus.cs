@@ -1,11 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
-namespace SimpleGoodsBAL.DTOs.Sales
+namespace SimpleGoodsBLL.DTOs.Sales
 {
     public class UpdateSaleStatusDto
     {
         [Required]
-        [MaxLength(30)]
+        [StringLength(30)]
         public string Status { get; set; } 
     }
 }

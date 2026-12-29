@@ -1,11 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using SimpleGoodsBAL.DTOs.Categories;
+using SimpleGoodsBLL.DTOs.Categories;
+using SimpleGoodsView.Attributes;
 using SimpleGoodsView.Models;
 
 namespace SimpleGoodsView.Controllers
 {
     [Route("Categories")]
+    [Role("Admin")]
     public class CategoriesController : Controller
     {
         Uri baseAddress = new Uri("http://localhost:5252/api");
@@ -17,15 +20,18 @@ namespace SimpleGoodsView.Controllers
             _httpClient.BaseAddress = baseAddress;
         }
 
-        private bool IsLoggedIn()
+        private void AttachAuthToken()
         {
-            return HttpContext.Session.GetString("IsLoggedIn") == "true";
-        }
-
-        private bool IsAdmin()
-        {
-            var roles = HttpContext.Session.GetString("UserRoles") ?? string.Empty;
-            return roles.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains("Admin");
+            var token = HttpContext.Session.GetString("AuthToken");
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                _httpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", token);
+            }
+            else
+            {
+                _httpClient.DefaultRequestHeaders.Authorization = null;
+            }
         }
 
         [HttpGet]
@@ -33,9 +39,6 @@ namespace SimpleGoodsView.Controllers
         [Route("Index")]
         public IActionResult Index()
         {
-            if (!IsLoggedIn() || !IsAdmin())
-                return RedirectToAction("Login", "Account");
-
             List<CategoryResponseDto> categories = new();
             HttpResponseMessage response = _httpClient.GetAsync($"{_httpClient.BaseAddress}/Categories").Result;
 
@@ -52,9 +55,6 @@ namespace SimpleGoodsView.Controllers
         [Route("Create")]
         public IActionResult Create()
         {
-            if (!IsLoggedIn() || !IsAdmin())
-                return RedirectToAction("Login", "Account");
-
             return View(new CategoryViewModel());
         }
 
@@ -62,9 +62,6 @@ namespace SimpleGoodsView.Controllers
         [Route("Create")]
         public IActionResult Create(CategoryViewModel model)
         {
-            if (!IsLoggedIn() || !IsAdmin())
-                return RedirectToAction("Login", "Account");
-
             if (!ModelState.IsValid)
                 return View(model);
 
@@ -75,6 +72,7 @@ namespace SimpleGoodsView.Controllers
                 IsActive = model.IsActive
             };
 
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .PostAsJsonAsync($"{_httpClient.BaseAddress}/Categories", dto).Result;
 
@@ -89,9 +87,6 @@ namespace SimpleGoodsView.Controllers
         [Route("Edit/{id:int}")]
         public IActionResult Edit(int id)
         {
-            if (!IsLoggedIn() || !IsAdmin())
-                return RedirectToAction("Login", "Account");
-
             HttpResponseMessage response = _httpClient.GetAsync($"{_httpClient.BaseAddress}/Categories/{id}").Result;
             if (!response.IsSuccessStatusCode)
                 return RedirectToAction("Index");
@@ -116,9 +111,6 @@ namespace SimpleGoodsView.Controllers
         [Route("Edit/{id:int}")]
         public IActionResult Edit(int id, CategoryViewModel model)
         {
-            if (!IsLoggedIn() || !IsAdmin())
-                return RedirectToAction("Login", "Account");
-
             if (!ModelState.IsValid)
                 return View(model);
 
@@ -129,6 +121,7 @@ namespace SimpleGoodsView.Controllers
                 IsActive = model.IsActive
             };
 
+            AttachAuthToken();
             HttpResponseMessage response = _httpClient
                 .PutAsJsonAsync($"{_httpClient.BaseAddress}/Categories/{id}", dto).Result;
 
@@ -143,9 +136,7 @@ namespace SimpleGoodsView.Controllers
         [Route("Delete/{id:int}")]
         public IActionResult Delete(int id)
         {
-            if (!IsLoggedIn() || !IsAdmin())
-                return RedirectToAction("Login", "Account");
-
+            AttachAuthToken();
             _httpClient.DeleteAsync($"{_httpClient.BaseAddress}/Categories/{id}").Wait();
             return RedirectToAction("Index");
         }

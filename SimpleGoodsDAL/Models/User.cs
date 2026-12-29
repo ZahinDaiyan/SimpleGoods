@@ -14,7 +14,7 @@ namespace SimpleGoodsDAL.Models
         public int UserId { get; set; }
 
         [Required]
-        [MaxLength(100)]
+        [StringLength(100)]
         public string UserName { get; set; }
 
         [Required]
@@ -24,7 +24,8 @@ namespace SimpleGoodsDAL.Models
         [Required]
         public string Password { get; set; }
 
-        public List<UserRole> UserRoles { get; set; } = new List<UserRole>();
+        public string? Token { get; set; }
 
+        public List<UserRole> UserRoles { get; set; } = new List<UserRole>();
     }
 }

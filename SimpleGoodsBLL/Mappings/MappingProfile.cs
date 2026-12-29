@@ -1,14 +1,14 @@
-﻿using AutoMapper;
-using SimpleGoodsBAL.DTOs.Auth;
-using SimpleGoodsBAL.DTOs.Categories;
-using SimpleGoodsBAL.DTOs.Products;
-using SimpleGoodsBAL.DTOs.Roles;
-using SimpleGoodsBAL.DTOs.Sales;
-using SimpleGoodsBAL.DTOs.Users;
+using AutoMapper;
+using SimpleGoodsBLL.DTOs.Auth;
+using SimpleGoodsBLL.DTOs.Categories;
+using SimpleGoodsBLL.DTOs.Products;
+using SimpleGoodsBLL.DTOs.Roles;
+using SimpleGoodsBLL.DTOs.Sales;
+using SimpleGoodsBLL.DTOs.Users;
 using SimpleGoodsDAL.Models;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
-namespace SimpleGoodsBAL.Mappings
+namespace SimpleGoodsBLL.Mappings
 {
     public class MappingProfile : Profile
     {

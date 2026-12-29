@@ -1,6 +1,6 @@
-﻿using SimpleGoodsBAL.DTOs.Roles;
+using SimpleGoodsBLL.DTOs.Roles;
 
-namespace SimpleGoodsBAL.Repository
+namespace SimpleGoodsBLL.Repository
 {
     public interface IRoleService
     {

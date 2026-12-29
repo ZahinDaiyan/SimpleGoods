@@ -1,4 +1,4 @@
-﻿using SimpleGoodsBAL.DTOs.Sales;
+using SimpleGoodsBLL.DTOs.Sales;
 
 namespace SimpleGoodsView.Models
 {

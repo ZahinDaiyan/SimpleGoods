@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using SimpleGoodsBAL.DTOs.Auth;
+using SimpleGoodsBLL.DTOs.Auth;
+using SimpleGoodsView.Attributes;
 using SimpleGoodsView.Models;
+using System.Net.Http.Headers;
 
 namespace SimpleGoodsView.Controllers
 {
@@ -17,21 +19,18 @@ namespace SimpleGoodsView.Controllers
             _httpClient.BaseAddress = baseAddress;
         }
 
-        private bool IsLoggedIn()
+        private void AttachAuthToken()
         {
-            return HttpContext.Session.GetString("IsLoggedIn") == "true";
-        }
-
-        private bool IsAdmin()
-        {
-            var roles = HttpContext.Session.GetString("UserRoles") ?? string.Empty;
-            return roles.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains("Admin");
-        }
-
-        private bool IsEmployee()
-        {
-            var roles = HttpContext.Session.GetString("UserRoles") ?? string.Empty;
-            return roles.Split(',', StringSplitOptions.RemoveEmptyEntries).Contains("Employee");
+            var token = HttpContext.Session.GetString("AuthToken");
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                _httpClient.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", token);
+            }
+            else
+            {
+                _httpClient.DefaultRequestHeaders.Authorization = null;
+            }
         }
 
         [HttpGet]
@@ -110,6 +109,9 @@ namespace SimpleGoodsView.Controllers
             HttpContext.Session.SetInt32("UserId", user.UserId);
             HttpContext.Session.SetString("UserRoles", string.Join(",", user.Roles));
 
+            if (!string.IsNullOrWhiteSpace(user.Token))
+                HttpContext.Session.SetString("AuthToken", user.Token);
+
             if (user.Roles.Contains("Admin"))
                 return RedirectToAction("Index", "Home");
 
@@ -121,17 +123,22 @@ namespace SimpleGoodsView.Controllers
 
         [HttpPost]
         [Route("Logout")]
+        [Role]
         public IActionResult Logout()
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login");
-
-            HttpResponseMessage response = _httpClient
-                .PostAsync($"{_httpClient.BaseAddress}/Auth/logout", null).Result;
+            AttachAuthToken();
+            _ = _httpClient.PostAsync($"{_httpClient.BaseAddress}/Auth/logout", null).Result;
 
             HttpContext.Session.Clear();
 
             return RedirectToAction("Login");
+        }
+
+        [HttpGet]
+        [Route("AccessDenied")]
+        public IActionResult AccessDenied()
+        {
+            return View();
         }
     }
 }

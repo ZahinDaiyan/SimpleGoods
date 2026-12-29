@@ -1,12 +1,12 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using SimpleGoodsBAL.DTOs.Auth;
-using SimpleGoodsBAL.DTOs.Users;
+using SimpleGoodsBLL.DTOs.Auth;
+using SimpleGoodsBLL.DTOs.Users;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
 
-namespace SimpleGoodsBAL.Repository
+namespace SimpleGoodsBLL.Repository
 {
     public class UserService : IUserService
     {

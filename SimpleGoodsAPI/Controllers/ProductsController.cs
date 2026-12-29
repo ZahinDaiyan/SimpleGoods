@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using SimpleGoodsBAL.DTOs.Products;
-using SimpleGoodsBAL.Repository;
+using Microsoft.AspNetCore.Mvc;
+using SimpleGoodsAPI.Attributes;
+using SimpleGoodsBLL.DTOs.Products;
+using SimpleGoodsBLL.Repository;
 
 namespace SimpleGoodsAPI.Controllers
 {
@@ -40,7 +41,8 @@ namespace SimpleGoodsAPI.Controllers
         }
 
         [HttpPost]
-        public IActionResult Create( SaveProductDto dto)
+        [Role("Admin", "Employee")]
+        public IActionResult Create(SaveProductDto dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -50,7 +52,8 @@ namespace SimpleGoodsAPI.Controllers
         }
 
         [HttpPut("{id:int}")]
-        public IActionResult Update(int id,  SaveProductDto dto)
+        [Role("Admin", "Employee")]
+        public IActionResult Update(int id, SaveProductDto dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
@@ -63,6 +66,7 @@ namespace SimpleGoodsAPI.Controllers
         }
 
         [HttpDelete("{id:int}")]
+        [Role("Admin", "Employee")]
         public IActionResult Delete(int id)
         {
             var deleted = _productService.Delete(id);

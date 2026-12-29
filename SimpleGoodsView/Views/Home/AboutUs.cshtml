@@ -2,50 +2,42 @@
   ViewData["Title"] = "About Us";
 }
 
-<!-- Hero Section -->
-<section class="py-5" style="background-color: #0f172a; color: #ffffff;">
-  <div class="container py-5 text-center">
-    <span class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3"
-          style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em;">
-      ABOUT SIMPLEGOODS
-    </span>
-    <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.03em;">
-      Simplicity, quality, and trust.
+<!-- Hero -->
+<section class="py-5" style="background-color: var(--sg-navy); color: #ffffff;">
+  <div class="container py-4 text-center">
+    <h1 class="display-6 fw-bold mb-3" style="letter-spacing: -0.025em; text-wrap: balance;">
+      Practical desk gear, minus the guesswork.
     </h1>
-    <p class="lead mx-auto mb-0" style="max-width: 640px; color: #cbd5e1; font-size: 1.05rem;">
-      Creating a cleaner, faster shopping and operations experience through thoughtful design and reliable tools.
+    <p class="mx-auto mb-0" style="max-width: 600px; color: #cbd5e1; font-size: 1.02rem; line-height: 1.6;">
+      SimpleGoods is a focused catalog for mechanical keyboards, mice, audio, cables, storage, and desk lighting—with live stock counts and straightforward pricing.
     </p>
   </div>
 </section>
 
-<!-- About Section -->
+<!-- Story + Photo -->
 <section class="py-5">
   <div class="container">
-    <div class="row align-items-center g-5">
+    <div class="row align-items-center g-4 g-lg-5">
 
       <div class="col-lg-6">
-        <div class="overflow-hidden" style="border-radius: 16px; border: 1px solid #e2e8f0;">
-          <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8"
+        <div class="overflow-hidden" style="border-radius: var(--sg-radius-card); border: 1px solid var(--sg-border); background-color: var(--sg-surface-alt);">
+          <img src="https://technoidinc.com/cdn/shop/articles/Master_Gaming_PC_Setup_-_Tips_for_Beginners.webp?v=1733755955"
                class="img-fluid w-100"
-               style="object-fit: cover; max-height: 400px;"
-               alt="Modern retail store">
+               style="object-fit: cover; max-height: 360px;"
+               alt="Mechanical keyboard and desk setup"
+               onerror="this.onerror=null; this.src='/images/no-image.png';" />
         </div>
       </div>
 
       <div class="col-lg-6">
-        <div class="sg-section-label">Who We Are</div>
-        <h2 class="sg-title mb-3">Making everyday experiences simpler</h2>
+        <h2 class="sg-title mb-3">Built for people who care about their setup</h2>
 
-        <p class="text-secondary lh-lg">
-          SimpleGoods is built around a straightforward idea: making everyday interactions with products and services more convenient, accessible, and enjoyable.
+        <p style="color: var(--sg-text-body); line-height: 1.7;">
+          Most tech storefronts bury basic specs under flashing banners and bloated product pages. SimpleGoods keeps the catalog small, organized by category, and easy to scan—whether you're picking out a 75% keyboard, a lightweight mouse, or a replacement cable.
         </p>
 
-        <p class="text-secondary lh-lg">
-          We believe good experiences come from clarity, reliability, and a commitment to quality. Our goal is to create an environment where people can connect with what they need without friction.
-        </p>
-
-        <p class="text-secondary lh-lg mb-0">
-          Every improvement we make is focused on keeping things fast, dependable, and easy to use.
+        <p class="mb-0" style="color: var(--sg-text-body); line-height: 1.7;">
+          Orders pull directly from live inventory, so if an item shows in stock it's ready to check out, and if it's running low you'll see it before you hit the cart.
         </p>
       </div>
 
@@ -53,36 +45,44 @@
   </div>
 </section>
 
-<!-- Mission & Vision -->
-<section class="py-5" style="background-color: #f1f5f9; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
+<!-- Principles (combined — replaces separate Mission/Vision + Values fluff) -->
+<section class="py-5" style="background-color: var(--sg-surface-alt); border-top: 1px solid var(--sg-border); border-bottom: 1px solid var(--sg-border);">
   <div class="container">
-    <div class="text-center mb-5">
-      <div class="sg-section-label">Our Purpose</div>
-      <h2 class="sg-title">What drives us</h2>
-      <p class="sg-subtitle">The principles shaping our platform.</p>
-    </div>
+    <h2 class="sg-title text-center mb-4">How we run the store</h2>
 
     <div class="row g-4">
-      <div class="col-md-6">
-        <div class="sg-panel p-4 p-lg-5 h-100">
-          <div class="sg-icon-box mb-4" style="width: 48px; height: 48px; font-size: 1.3rem;">
-            <i class="bi bi-bullseye"></i>
+      <div class="col-md-4">
+        <div class="sg-panel p-4 h-100">
+          <div class="sg-icon-box mb-3" style="color: var(--sg-accent); background-color: var(--sg-accent-soft); border-color: var(--sg-accent-border);">
+            <i class="bi bi-list-check"></i>
           </div>
-          <h4 class="fw-bold mb-2" style="color: #0f172a;">Our Mission</h4>
-          <p class="text-secondary lh-lg mb-0">
-            To create simple, reliable, and accessible experiences that bring value to everyday life through consistent quality and service.
+          <h5 class="fw-semibold mb-2" style="color: var(--sg-text);">Curated specs</h5>
+          <p class="small mb-0" style="color: var(--sg-text-body); line-height: 1.6;">
+            Short, readable descriptions covering what actually matters—switch feel, weight, battery life, and connectivity.
           </p>
         </div>
       </div>
 
-      <div class="col-md-6">
-        <div class="sg-panel p-4 p-lg-5 h-100">
-          <div class="sg-icon-box mb-4" style="width: 48px; height: 48px; font-size: 1.3rem;">
-            <i class="bi bi-eye"></i>
+      <div class="col-md-4">
+        <div class="sg-panel p-4 h-100">
+          <div class="sg-icon-box mb-3" style="color: var(--sg-accent); background-color: var(--sg-accent-soft); border-color: var(--sg-accent-border);">
+            <i class="bi bi-box-seam"></i>
           </div>
-          <h4 class="fw-bold mb-2" style="color: #0f172a;">Our Vision</h4>
-          <p class="text-secondary lh-lg mb-0">
-            To build a trusted and adaptable platform that evolves naturally with the changing needs of customers and businesses.
+          <h5 class="fw-semibold mb-2" style="color: var(--sg-text);">Honest inventory</h5>
+          <p class="small mb-0" style="color: var(--sg-text-body); line-height: 1.6;">
+            Stock updates immediately on checkout, with clear low-stock and out-of-stock states on every listing.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="sg-panel p-4 h-100">
+          <div class="sg-icon-box mb-3" style="color: var(--sg-accent); background-color: var(--sg-accent-soft); border-color: var(--sg-accent-border);">
+            <i class="bi bi-receipt"></i>
+          </div>
+          <h5 class="fw-semibold mb-2" style="color: var(--sg-text);">Clean order tracking</h5>
+          <p class="small mb-0" style="color: var(--sg-text-body); line-height: 1.6;">
+            Every purchase generates a straightforward invoice and stays accessible under My Orders whenever you need it.
           </p>
         </div>
       </div>
@@ -90,62 +90,14 @@
   </div>
 </section>
 
-<!-- Core Values -->
+<!-- Compact CTA -->
 <section class="py-5">
-  <div class="container">
-    <div class="text-center mb-5">
-      <div class="sg-section-label">Our Values</div>
-      <h2 class="sg-title">What matters to us</h2>
-      <p class="sg-subtitle">Core standards behind every interaction.</p>
+  <div class="container text-center">
+    <h2 class="sg-title mb-3">Ready to browse the catalog?</h2>
+    <div class="d-flex justify-content-center gap-2">
+      <a asp-controller="Home" asp-action="CustomerIndex" class="btn sg-btn-dark px-4">
+        Browse Products
+      </a>
     </div>
-
-    <div class="row g-4">
-      <div class="col-md-4">
-        <div class="sg-panel p-4 h-100">
-          <div class="sg-icon-box mb-3"><i class="bi bi-heart"></i></div>
-          <h5 class="fw-semibold mb-2">Customer First</h5>
-          <p class="text-secondary small lh-lg mb-0">
-            We value people and strive to create positive, frictionless experiences in every interaction.
-          </p>
-        </div>
-      </div>
-
-      <div class="col-md-4">
-        <div class="sg-panel p-4 h-100">
-          <div class="sg-icon-box mb-3"><i class="bi bi-shield-check"></i></div>
-          <h5 class="fw-semibold mb-2">Trust &amp; Reliability</h5>
-          <p class="text-secondary small lh-lg mb-0">
-            We believe in honesty, consistency, and building relationships that last.
-          </p>
-        </div>
-      </div>
-
-      <div class="col-md-4">
-        <div class="sg-panel p-4 h-100">
-          <div class="sg-icon-box mb-3"><i class="bi bi-lightbulb"></i></div>
-          <h5 class="fw-semibold mb-2">Continuous Growth</h5>
-          <p class="text-secondary small lh-lg mb-0">
-            We embrace new ideas and continuously look for practical ways to improve.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Closing Section -->
-<section class="py-5" style="background-color: #0f172a; color: #ffffff;">
-  <div class="container text-center py-3">
-    <h2 class="fw-bold mb-3" style="letter-spacing: -0.02em;">Thank you for being here</h2>
-    <p class="mx-auto mb-4" style="max-width: 580px; color: #cbd5e1;">
-      We look forward to building simpler, better shopping experiences together.
-    </p>
-    <a asp-controller="Home"
-       asp-action="CustomerIndex"
-       class="btn btn-light px-4 py-2 fw-semibold"
-       style="border-radius: 10px; color: #0f172a;">
-      Explore SimpleGoods
-      <i class="bi bi-arrow-right ms-2"></i>
-    </a>
   </div>
 </section>

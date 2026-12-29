@@ -1,56 +1,47 @@
-﻿@model List<SimpleGoodsBAL.DTOs.Products.ProductResponseDto>
+@model List<SimpleGoodsBLL.DTOs.Products.ProductResponseDto>
 @{
   ViewData["Title"] = "Employee Dashboard";
-  var isLoggedIn = Context.Session.GetString("IsLoggedIn") == "true";
   var rolesRaw = Context.Session.GetString("UserRoles") ?? string.Empty;
   var roles = rolesRaw.Split(',', StringSplitOptions.RemoveEmptyEntries);
   var isEmployee = roles.Contains("Employee");
   var isAdmin = roles.Contains("Admin");
 }
 
-<section class="py-4">
+<section class="sg-hero">
   <div class="container">
-    <div class="mb-4">
-      <div class="sg-role-pill">
-        <span class="sg-role-dot"></span>
-        @(isEmployee ? "Employee Workspace" : isAdmin ? "Admin (Employee View)" : "Workspace")
-      </div>
-      <h1 class="sg-title">SimpleGoods Operations</h1>
-      <p class="sg-subtitle">Manage product inventory and keep incoming customer orders moving.</p>
-    </div>
-
-    <div class="sg-section-label">Operations</div>
-    <div class="row g-3">
-      <div class="col-md-6">
-        <a asp-controller="Products" asp-action="Index" class="sg-card">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <span class="sg-icon-box"><i class="bi bi-box-seam"></i></span>
-            <i class="bi bi-arrow-right sg-arrow"></i>
-          </div>
-          <h5 class="fw-semibold mb-1" style="color: #0f172a;">Manage Products</h5>
-          <p class="text-secondary small mb-0">View inventory, add new products, edit details, and assign categories.</p>
-        </a>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div>
+        <div class="sg-section-label mb-1">
+          @(isEmployee ? "Employee" : isAdmin ? "Admin (Employee View)" : "Workspace")
+        </div>
+        <h1 class="sg-title">Operations</h1>
       </div>
 
-      <div class="col-md-6">
-        <a asp-controller="Sales" asp-action="Manage" class="sg-card">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <span class="sg-icon-box"><i class="bi bi-receipt-cutoff"></i></span>
-            <i class="bi bi-arrow-right sg-arrow"></i>
-          </div>
-          <h5 class="fw-semibold mb-1" style="color: #0f172a;">Manage Orders</h5>
-          <p class="text-secondary small mb-0">View incoming customer orders and update order status.</p>
-        </a>
-      </div>
-    </div>
-
-    <div class="mt-4 d-flex flex-wrap gap-2">
       <a asp-controller="Products" asp-action="Create" class="btn sg-btn-dark">
         <i class="bi bi-plus-lg me-1"></i> Add Product
       </a>
-      <a asp-controller="Sales" asp-action="Manage" class="btn sg-btn-ghost">
-        <i class="bi bi-list-check me-1"></i> View Orders
-      </a>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-6">
+        <a asp-controller="Products" asp-action="Index" class="sg-card sg-card-compact">
+          <span class="sg-icon-box"><i class="bi bi-box-seam"></i></span>
+          <div>
+            <h5 class="sg-card-title">Manage Products</h5>
+            <p class="sg-card-desc">View inventory, edit details, and assign categories.</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-6">
+        <a asp-controller="Sales" asp-action="Manage" class="sg-card sg-card-compact">
+          <span class="sg-icon-box"><i class="bi bi-receipt-cutoff"></i></span>
+          <div>
+            <h5 class="sg-card-title">Manage Orders</h5>
+            <p class="sg-card-desc">Review incoming customer orders and update status.</p>
+          </div>
+        </a>
+      </div>
     </div>
   </div>
 </section>

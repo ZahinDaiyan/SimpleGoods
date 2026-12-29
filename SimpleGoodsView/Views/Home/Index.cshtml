@@ -7,53 +7,36 @@
   var isEmployee = roles.Contains("Employee");
 }
 
-
 <section class="sg-hero">
   <div class="container">
     <div class="mb-4">
       @if (!isLoggedIn)
       {
-        <div class="sg-role-pill">
-          <span class="sg-role-dot guest"></span>
-          Guest Access
-        </div>
-        <h1 class="sg-title">Welcome to SimpleGoods</h1>
-        <p class="sg-subtitle">Sign in to manage inventory, track orders, or browse the store.</p>
+        <div class="sg-section-label mb-1">Guest Access</div>
+        <h1 class="sg-title">SimpleGoods</h1>
       }
       else if (isAdmin)
       {
-        <div class="sg-role-pill">
-          <span class="sg-role-dot"></span>
-          Admin Workspace
-        </div>
-        <h1 class="sg-title">SimpleGoods Console</h1>
-        <p class="sg-subtitle">Overview and management controls for sales, catalog, and user access.</p>
+        <div class="sg-section-label mb-1">Admin</div>
+        <h1 class="sg-title">Management Console</h1>
       }
       else if (isEmployee)
       {
-        <div class="sg-role-pill">
-          <span class="sg-role-dot"></span>
-          Employee Workspace
-        </div>
-        <h1 class="sg-title">SimpleGoods Operations</h1>
-        <p class="sg-subtitle">Add new inventory and keep incoming customer orders moving.</p>
+        <div class="sg-section-label mb-1">Employee</div>
+        <h1 class="sg-title">Operations</h1>
       }
       else
       {
-        <div class="sg-role-pill">
-          <span class="sg-role-dot"></span>
-          Customer Account
-        </div>
+        <div class="sg-section-label mb-1">Customer</div>
         <h1 class="sg-title">SimpleGoods Store</h1>
-        <p class="sg-subtitle">Browse available items, manage your cart, and check your order history.</p>
       }
     </div>
 
     @if (!isLoggedIn)
     {
       <div class="sg-auth-panel">
-        <h5 class="fw-semibold mb-2">Get started</h5>
-        <p class="sg-card-desc mb-4">Log in with your existing account or create a new customer profile in seconds.</p>
+        <h5 class="fw-semibold mb-2" style="color: var(--sg-text);">Sign in to continue</h5>
+        <p class="sg-card-desc mb-4">Access your orders, manage inventory, or create a customer account.</p>
         <div class="d-flex flex-wrap gap-2">
           <a asp-controller="Account" asp-action="Login" class="btn sg-btn-dark">
             <i class="bi bi-box-arrow-in-right me-1"></i> Login
@@ -66,132 +49,122 @@
     }
     else if (isAdmin)
     {
-      <div class="sg-section-label">Sales &amp; Operations</div>
-      <div class="row g-3 mb-4">
-        <div class="col-md-4">
-          <a asp-controller="Sales" asp-action="Dashboard" class="sg-card">
-            <div class="sg-card-top">
+      <div class="row g-4">
+        <!-- Sales -->
+        <div class="col-lg-4">
+          <div class="sg-section-label">Sales</div>
+          <div class="d-flex flex-column gap-3">
+            <a asp-controller="Sales" asp-action="Dashboard" class="sg-card sg-card-compact">
               <span class="sg-icon-box"><i class="bi bi-graph-up-arrow"></i></span>
-              <i class="bi bi-arrow-right sg-arrow"></i>
-            </div>
-            <h5 class="sg-card-title">Sales Dashboard</h5>
-            <p class="sg-card-desc">Revenue KPIs, top products, and low-stock alerts.</p>
-          </a>
-        </div>
-        <div class="col-md-4">
-          <a asp-controller="Sales" asp-action="Manage" class="sg-card">
-            <div class="sg-card-top">
+              <div>
+                <h5 class="sg-card-title">Sales Dashboard</h5>
+                <p class="sg-card-desc">Revenue totals, top sellers, and low-stock alerts.</p>
+              </div>
+            </a>
+            <a asp-controller="Sales" asp-action="Manage" class="sg-card sg-card-compact">
               <span class="sg-icon-box"><i class="bi bi-receipt-cutoff"></i></span>
-              <i class="bi bi-arrow-right sg-arrow"></i>
-            </div>
-            <h5 class="sg-card-title">Manage Orders</h5>
-            <p class="sg-card-desc">Review incoming sales and update fulfillment statuses.</p>
-          </a>
+              <div>
+                <h5 class="sg-card-title">Manage Orders</h5>
+                <p class="sg-card-desc">Review orders and update fulfillment status.</p>
+              </div>
+            </a>
+          </div>
         </div>
-        <div class="col-md-4">
-          <a asp-controller="Categories" asp-action="Index" class="sg-card">
-            <div class="sg-card-top">
-              <span class="sg-icon-box"><i class="bi bi-tags"></i></span>
-              <i class="bi bi-arrow-right sg-arrow"></i>
-            </div>
-            <h5 class="sg-card-title">Manage Categories</h5>
-            <p class="sg-card-desc">Create, edit, or soft-delete product categories.</p>
-          </a>
-        </div>
-      </div>
 
-      <div class="sg-section-label">Catalog &amp; Access</div>
-      <div class="row g-3">
-        <div class="col-md-4">
-          <a asp-controller="Products" asp-action="Index" class="sg-card">
-            <div class="sg-card-top">
+        <!-- Catalog -->
+        <div class="col-lg-4">
+          <div class="sg-section-label">Catalog</div>
+          <div class="d-flex flex-column gap-3">
+            <a asp-controller="Products" asp-action="Index" class="sg-card sg-card-compact">
               <span class="sg-icon-box"><i class="bi bi-box-seam"></i></span>
-              <i class="bi bi-arrow-right sg-arrow"></i>
-            </div>
-            <h5 class="sg-card-title">Manage Products</h5>
-            <p class="sg-card-desc">View, add, edit, or soft-delete inventory items.</p>
-          </a>
+              <div>
+                <h5 class="sg-card-title">Manage Products</h5>
+                <p class="sg-card-desc">Add, edit, or remove inventory items.</p>
+              </div>
+            </a>
+            <a asp-controller="Categories" asp-action="Index" class="sg-card sg-card-compact">
+              <span class="sg-icon-box"><i class="bi bi-tags"></i></span>
+              <div>
+                <h5 class="sg-card-title">Manage Categories</h5>
+                <p class="sg-card-desc">Create, edit, or remove product categories.</p>
+              </div>
+            </a>
+          </div>
         </div>
-        <div class="col-md-4">
-          <a asp-controller="Users" asp-action="Index" class="sg-card">
-            <div class="sg-card-top">
+
+        <!-- Access -->
+        <div class="col-lg-4">
+          <div class="sg-section-label">Access</div>
+          <div class="d-flex flex-column gap-3">
+            <a asp-controller="Users" asp-action="Index" class="sg-card sg-card-compact">
               <span class="sg-icon-box"><i class="bi bi-people"></i></span>
-              <i class="bi bi-arrow-right sg-arrow"></i>
-            </div>
-            <h5 class="sg-card-title">Manage Users</h5>
-            <p class="sg-card-desc">Inspect registered customer and staff accounts.</p>
-          </a>
-        </div>
-        <div class="col-md-4">
-          <a asp-controller="Roles" asp-action="Index" class="sg-card">
-            <div class="sg-card-top">
+              <div>
+                <h5 class="sg-card-title">Manage Users</h5>
+                <p class="sg-card-desc">Inspect customer and staff accounts.</p>
+              </div>
+            </a>
+            <a asp-controller="Roles" asp-action="Index" class="sg-card sg-card-compact">
               <span class="sg-icon-box"><i class="bi bi-shield-lock"></i></span>
-              <i class="bi bi-arrow-right sg-arrow"></i>
-            </div>
-            <h5 class="sg-card-title">Manage User Roles</h5>
-            <p class="sg-card-desc">Assign Admin, Employee, or Customer permissions.</p>
-          </a>
+              <div>
+                <h5 class="sg-card-title">Manage User Roles</h5>
+                <p class="sg-card-desc">Assign Admin, Employee, or Customer roles.</p>
+              </div>
+            </a>
+          </div>
         </div>
       </div>
     }
     else if (isEmployee)
     {
-      <div class="sg-section-label">Quick Actions</div>
       <div class="row g-3">
         <div class="col-md-6 col-lg-4">
-          <a asp-controller="Products" asp-action="Create" class="sg-card">
-            <div class="sg-card-top">
-              <span class="sg-icon-box"><i class="bi bi-plus-square"></i></span>
-              <i class="bi bi-arrow-right sg-arrow"></i>
+          <a asp-controller="Products" asp-action="Create" class="sg-card sg-card-compact">
+            <span class="sg-icon-box"><i class="bi bi-plus-square"></i></span>
+            <div>
+              <h5 class="sg-card-title">Add Product</h5>
+              <p class="sg-card-desc">Create a new listing with pricing and stock.</p>
             </div>
-            <h5 class="sg-card-title">Add Product</h5>
-            <p class="sg-card-desc">Create a new catalog entry with pricing and stock.</p>
           </a>
         </div>
         <div class="col-md-6 col-lg-4">
-          <a asp-controller="Sales" asp-action="Manage" class="sg-card">
-            <div class="sg-card-top">
-              <span class="sg-icon-box"><i class="bi bi-receipt-cutoff"></i></span>
-              <i class="bi bi-arrow-right sg-arrow"></i>
+          <a asp-controller="Sales" asp-action="Manage" class="sg-card sg-card-compact">
+            <span class="sg-icon-box"><i class="bi bi-receipt-cutoff"></i></span>
+            <div>
+              <h5 class="sg-card-title">Manage Orders</h5>
+              <p class="sg-card-desc">Review orders and update status.</p>
             </div>
-            <h5 class="sg-card-title">Manage Orders</h5>
-            <p class="sg-card-desc">View incoming sales and update order status.</p>
           </a>
         </div>
       </div>
     }
     else
     {
-      <div class="sg-section-label">Shop</div>
       <div class="row g-3">
         <div class="col-md-4">
-          <a asp-controller="Home" asp-action="CustomerIndex" class="sg-card">
-            <div class="sg-card-top">
-              <span class="sg-icon-box"><i class="bi bi-grid"></i></span>
-              <i class="bi bi-arrow-right sg-arrow"></i>
+          <a asp-controller="Home" asp-action="CustomerIndex" class="sg-card sg-card-compact">
+            <span class="sg-icon-box"><i class="bi bi-grid"></i></span>
+            <div>
+              <h5 class="sg-card-title">Browse Products</h5>
+              <p class="sg-card-desc">Explore the catalog by category.</p>
             </div>
-            <h5 class="sg-card-title">Browse Products</h5>
-            <p class="sg-card-desc">Explore the latest items and filter by category.</p>
           </a>
         </div>
         <div class="col-md-4">
-          <a asp-controller="Cart" asp-action="Index" class="sg-card">
-            <div class="sg-card-top">
-              <span class="sg-icon-box"><i class="bi bi-bag"></i></span>
-              <i class="bi bi-arrow-right sg-arrow"></i>
+          <a asp-controller="Cart" asp-action="Index" class="sg-card sg-card-compact">
+            <span class="sg-icon-box"><i class="bi bi-bag"></i></span>
+            <div>
+              <h5 class="sg-card-title">View Cart</h5>
+              <p class="sg-card-desc">Review selected items and check out.</p>
             </div>
-            <h5 class="sg-card-title">View Cart</h5>
-            <p class="sg-card-desc">Review selected items and proceed to checkout.</p>
           </a>
         </div>
         <div class="col-md-4">
-          <a asp-controller="Sales" asp-action="MyOrders" class="sg-card">
-            <div class="sg-card-top">
-              <span class="sg-icon-box"><i class="bi bi-clock-history"></i></span>
-              <i class="bi bi-arrow-right sg-arrow"></i>
+          <a asp-controller="Sales" asp-action="MyOrders" class="sg-card sg-card-compact">
+            <span class="sg-icon-box"><i class="bi bi-clock-history"></i></span>
+            <div>
+              <h5 class="sg-card-title">My Orders</h5>
+              <p class="sg-card-desc">Track past purchases and invoices.</p>
             </div>
-            <h5 class="sg-card-title">My Orders</h5>
-            <p class="sg-card-desc">Track your past purchases and order statuses.</p>
           </a>
         </div>
       </div>

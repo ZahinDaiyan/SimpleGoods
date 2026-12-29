@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using SimpleGoodsBAL.DTOs.Categories;
-using SimpleGoodsBAL.Repository;
+using Microsoft.AspNetCore.Mvc;
+using SimpleGoodsAPI.Attributes;
+using SimpleGoodsBLL.DTOs.Categories;
+using SimpleGoodsBLL.Repository;
 
 namespace SimpleGoodsAPI.Controllers
 {
@@ -33,6 +34,7 @@ namespace SimpleGoodsAPI.Controllers
         }
 
         [HttpPost]
+        [Role("Admin", "Employee")]
         public IActionResult Create([FromBody] SaveCategoryDto dto)
         {
             if (!ModelState.IsValid)
@@ -43,6 +45,7 @@ namespace SimpleGoodsAPI.Controllers
         }
 
         [HttpPut("{id:int}")]
+        [Role("Admin", "Employee")]
         public IActionResult Update(int id, [FromBody] SaveCategoryDto dto)
         {
             if (!ModelState.IsValid)
@@ -56,6 +59,7 @@ namespace SimpleGoodsAPI.Controllers
         }
 
         [HttpDelete("{id:int}")]
+        [Role("Admin", "Employee")]
         public IActionResult Delete(int id)
         {
             var deleted = _categoryService.Delete(id);

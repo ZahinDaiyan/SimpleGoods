@@ -1,6 +1,6 @@
-﻿using SimpleGoodsBAL.DTOs.Products;
+using SimpleGoodsBLL.DTOs.Products;
 
-namespace SimpleGoodsBAL.Repository
+namespace SimpleGoodsBLL.Repository
 {
     public interface IProductService
     {

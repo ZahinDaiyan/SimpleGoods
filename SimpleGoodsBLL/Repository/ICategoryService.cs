@@ -1,6 +1,6 @@
-﻿using SimpleGoodsBAL.DTOs.Categories;
+using SimpleGoodsBLL.DTOs.Categories;
 
-namespace SimpleGoodsBAL.Repository
+namespace SimpleGoodsBLL.Repository
 {
     public interface ICategoryService
     {
