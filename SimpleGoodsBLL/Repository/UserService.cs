@@ -12,12 +12,13 @@ namespace SimpleGoodsBLL.Repository
     {
         private readonly AppDbContext _dbContext;
         private readonly IMapper _mapper;
-        private readonly PasswordHasher<User> _passwordHasher = new PasswordHasher<User>();
+        private readonly PasswordHasher<User> _passwordHasher;
 
-        public UserService(AppDbContext context, IMapper mapper)
+        public UserService(AppDbContext context, IMapper mapper, PasswordHasher<User> passwordHasher)
         {
             _dbContext = context;
             _mapper = mapper;
+            _passwordHasher = passwordHasher;
         }
 
         public List<UserResponseDto> GetAllUsers()

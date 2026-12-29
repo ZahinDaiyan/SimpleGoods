@@ -9,7 +9,7 @@ namespace SimpleGoodsBLL.DTOs.Sales
 
         [Required]
         [StringLength(150)]
-        public string ProductName { get; set; } 
+        public string ProductName { get; set; }
 
         [Required]
         [Range(1, int.MaxValue)]
@@ -18,6 +18,12 @@ namespace SimpleGoodsBLL.DTOs.Sales
         [Required]
         [Range(0, double.MaxValue)]
         public decimal UnitPrice { get; set; }
-        public decimal LineTotal => Quantity * UnitPrice;
+        public decimal LineTotal
+        {
+            get
+            {
+                return Quantity * UnitPrice;
+            }
+        }
     }
 }
