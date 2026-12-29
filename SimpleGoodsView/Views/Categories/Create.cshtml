@@ -4,35 +4,38 @@
 }
 
 <section class="py-4">
-  <div class="container" style="max-width: 550px;">
-    <div class="card border-0 shadow-sm rounded-4 p-4">
-      <h3 class="fw-bold mb-3">Add Category</h3>
+  <div class="container" style="max-width: 560px;">
+    <div class="mb-4">
+      <h2 class="sg-title mb-1" style="font-size: 1.65rem;">Add Category</h2>
+      <p class="sg-subtitle">Create a new category to organize your catalog.</p>
+    </div>
 
+    <div class="sg-panel p-4 p-md-5">
       @if (ViewData["Error"] != null)
       {
-        <div class="alert alert-danger rounded-3">@ViewData["Error"]</div>
+        <div class="alert alert-danger rounded-3 small">@ViewData["Error"]</div>
       }
 
       <form asp-action="Create" method="post">
         <div class="mb-3">
-          <label asp-for="Name" class="form-label fw-semibold"></label>
+          <label asp-for="Name" class="form-label fw-medium small text-secondary"></label>
           <input asp-for="Name" class="form-control rounded-3" />
           <span asp-validation-for="Name" class="text-danger small"></span>
         </div>
 
         <div class="mb-3">
-          <label asp-for="Description" class="form-label fw-semibold"></label>
+          <label asp-for="Description" class="form-label fw-medium small text-secondary"></label>
           <textarea asp-for="Description" class="form-control rounded-3" rows="3"></textarea>
         </div>
 
-        <div class="form-check mb-3">
+        <div class="form-check mb-4">
           <input asp-for="IsActive" class="form-check-input" />
-          <label asp-for="IsActive" class="form-check-label fw-semibold">Active</label>
+          <label asp-for="IsActive" class="form-check-label fw-medium small text-secondary">Active</label>
         </div>
 
-        <div class="d-flex gap-2 mt-4">
-          <button type="submit" class="btn btn-primary rounded-3 px-4">Save Category</button>
-          <a asp-action="Index" class="btn btn-outline-secondary rounded-3 px-4">Cancel</a>
+        <div class="d-flex gap-2 pt-2 border-top" style="border-color: #f1f5f9 !important;">
+          <button type="submit" class="btn sg-btn-dark px-4">Save Category</button>
+          <a asp-action="Index" class="btn sg-btn-ghost px-4">Cancel</a>
         </div>
       </form>
     </div>

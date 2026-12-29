@@ -17,7 +17,10 @@ namespace SimpleGoodsView.Controllers
             _httpClient.BaseAddress = baseAddress;
         }
 
-        private bool IsLoggedIn() => HttpContext.Session.GetString("IsLoggedIn") == "true";
+        private bool IsLoggedIn()
+        {
+            return HttpContext.Session.GetString("IsLoggedIn") == "true";
+        }
 
         private bool IsAdmin()
         {
@@ -47,7 +50,7 @@ namespace SimpleGoodsView.Controllers
 
         [HttpPost]
         [Route("AssignRole")]
-        [ValidateAntiForgeryToken]
+
         public IActionResult AssignRole(AssignRoleViewModel model)
         {
             if (!IsLoggedIn())
@@ -77,7 +80,6 @@ namespace SimpleGoodsView.Controllers
 
         [HttpPost]
         [Route("RemoveRole")]
-        [ValidateAntiForgeryToken]
         public IActionResult RemoveRole(AssignRoleViewModel model)
         {
             if (!IsLoggedIn())

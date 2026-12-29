@@ -5,24 +5,30 @@
 
 <section class="py-4">
   <div class="container">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h2 class="fw-bold mb-0">Your Cart</h2>
-      <a asp-controller="Home" asp-action="CustomerIndex" class="btn btn-outline-secondary rounded-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <h2 class="sg-title mb-1">Your Cart</h2>
+        <p class="sg-subtitle">Review your selected items before placing your order.</p>
+      </div>
+      <a asp-controller="Home" asp-action="CustomerIndex" class="btn sg-btn-ghost">
         <i class="bi bi-arrow-left me-1"></i> Continue Shopping
       </a>
     </div>
 
     @if (TempData["Error"] != null)
     {
-      <div class="alert alert-danger rounded-3">@TempData["Error"]</div>
+      <div class="alert alert-danger rounded-3 small">@TempData["Error"]</div>
     }
 
     @if (!Model.Items.Any())
     {
-      <div class="alert alert-light border rounded-4 text-center py-5">
-        <i class="bi bi-cart-x display-5 text-muted"></i>
-        <p class="text-muted mt-2 mb-3">Your cart is empty.</p>
-        <a asp-controller="Home" asp-action="CustomerIndex" class="btn btn-primary rounded-3 px-4">
+      <div class="sg-panel text-center py-5 px-3">
+        <div class="sg-icon-box mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.4rem;">
+          <i class="bi bi-cart-x"></i>
+        </div>
+        <h5 class="fw-semibold mb-1">Your cart is empty</h5>
+        <p class="sg-subtitle mb-4">Looks like you haven't added any items yet.</p>
+        <a asp-controller="Home" asp-action="CustomerIndex" class="btn sg-btn-dark px-4">
           Browse Products
         </a>
       </div>
@@ -31,40 +37,45 @@
     {
       <div class="row g-4">
         <div class="col-lg-8">
-          <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+          <div class="sg-panel overflow-hidden">
             <div class="table-responsive">
               <table class="table align-middle mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th>Product</th>
-                    <th>Price</th>
-                    <th style="width: 150px;">Quantity</th>
-                    <th>Total</th>
-                    <th></th>
+                <thead style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                  <tr class="text-secondary small text-uppercase" style="letter-spacing: 0.05em;">
+                    <th class="ps-4 py-3 fw-semibold">Product</th>
+                    <th class="py-3 fw-semibold">Price</th>
+                    <th class="py-3 fw-semibold" style="width: 165px;">Quantity</th>
+                    <th class="py-3 fw-semibold">Total</th>
+                    <th class="pe-4 py-3"></th>
                   </tr>
                 </thead>
                 <tbody>
                   @foreach (var item in Model.Items)
                   {
-                    <tr>
-                      <td class="fw-semibold">@item.Name</td>
-                      <td>$@item.UnitPrice.ToString("0.00")</td>
+                    <tr style="border-color: #f1f5f9;">
+                      <td class="ps-4 fw-semibold" style="color: #0f172a;">@item.Name</td>
+                      <td class="text-secondary">$@item.UnitPrice.ToString("0.00")</td>
                       <td>
                         <form asp-action="UpdateQuantity" method="post" class="d-flex gap-1">
                           <input type="hidden" name="productId" value="@item.ProductId" />
                           <input type="number" name="quantity" value="@item.Quantity"
                                  min="1" max="@item.MaxStock"
-                                 class="form-control form-control-sm rounded-3" />
-                          <button type="submit" class="btn btn-sm btn-outline-primary rounded-3">
+                                 class="form-control form-control-sm"
+                                 style="border-radius: 8px; border-color: #e2e8f0; width: 70px;" />
+                          <button type="submit" class="btn btn-sm sg-btn-ghost py-1 px-2" style="font-size: 0.8rem;">
                             Set
                           </button>
                         </form>
                       </td>
-                      <td class="fw-bold">$@item.LineTotal.ToString("0.00")</td>
-                      <td class="text-end">
+                      <td class="fw-bold" style="color: #0f172a;">$@item.LineTotal.ToString("0.00")</td>
+                      <td class="pe-4 text-end">
                         <form asp-action="Remove" method="post">
                           <input type="hidden" name="productId" value="@item.ProductId" />
-                          <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">
+                          <button type="submit" class="btn btn-sm text-secondary border-0"
+                                  style="border-radius: 8px;"
+                                  onmouseover="this.style.color='#dc2626'; this.style.background='#fef2f2';"
+                                  onmouseout="this.style.color=''; this.style.background='transparent';"
+                                  aria-label="Remove item">
                             <i class="bi bi-trash"></i>
                           </button>
                         </form>
@@ -78,15 +89,15 @@
         </div>
 
         <div class="col-lg-4">
-          <div class="card border-0 shadow-sm rounded-4 p-4">
-            <h5 class="fw-bold mb-3">Order Summary</h5>
+          <div class="sg-panel p-4">
+            <h5 class="fw-semibold mb-3" style="color: #0f172a;">Order Summary</h5>
 
-            <div class="d-flex justify-content-between mb-2">
-              <span class="text-muted">Items</span>
-              <span>@Model.Items.Sum(i => i.Quantity)</span>
+            <div class="d-flex justify-content-between mb-2 small">
+              <span class="text-secondary">Items</span>
+              <span class="fw-medium">@Model.Items.Sum(i => i.Quantity)</span>
             </div>
 
-            <div class="d-flex justify-content-between fs-5 fw-bold border-top pt-3 mb-2">
+            <div class="d-flex justify-content-between fs-5 fw-bold border-top pt-3 mt-3 mb-2" style="border-color: #e2e8f0 !important;">
               <span>Total (USD)</span>
               <span>$@Model.TotalAmountUsd.ToString("0.00")</span>
             </div>
@@ -100,7 +111,7 @@
             }
 
             <form asp-action="Checkout" method="post">
-              <button type="submit" class="btn btn-success btn-lg w-100 rounded-3 mt-2">
+              <button type="submit" class="btn sg-btn-dark w-100 py-2 mt-2">
                 <i class="bi bi-bag-check me-1"></i> Place Order
               </button>
             </form>

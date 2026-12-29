@@ -1,22 +1,182 @@
-html {
-  font-size: 14px;
+/* Shared SimpleGoods Slate Theme */
+.sg-title {
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+  margin-bottom: 0.35rem;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
+.sg-subtitle {
+  font-size: 0.96rem;
+  color: #64748b;
+  margin-bottom: 0;
+}
+
+.sg-section-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  margin-bottom: 0.9rem;
+}
+
+.sg-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+
+.sg-btn-dark {
+  background-color: #0f172a;
+  border: 1px solid #0f172a;
+  color: #ffffff;
+  font-weight: 500;
+  border-radius: 10px;
+  padding: 0.55rem 1.2rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+  .sg-btn-dark:hover:not(:disabled) {
+    background-color: #1e293b;
+    border-color: #1e293b;
+    color: #ffffff;
   }
+
+  .sg-btn-dark:disabled {
+    background-color: #94a3b8;
+    border-color: #94a3b8;
+    color: #ffffff;
+  }
+
+.sg-btn-ghost {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-weight: 500;
+  border-radius: 10px;
+  padding: 0.55rem 1.2rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  .sg-btn-ghost:hover {
+    background-color: #f1f5f9;
+    border-color: #94a3b8;
+    color: #0f172a;
+  }
+
+.sg-input-group .input-group-text {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-right: 0;
+  color: #64748b;
+  border-radius: 10px 0 0 10px;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+.sg-input-group .form-control {
+  border: 1px solid #e2e8f0;
+  border-radius: 0 10px 10px 0;
+  padding: 0.62rem 0.85rem;
+  color: #0f172a;
 }
 
-body {
-  margin-bottom: 60px;
+  .sg-input-group .form-control:focus {
+    border-color: #0f172a;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+  }
+
+.sg-pill-filter {
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+  .sg-pill-filter:hover {
+    border-color: #cbd5e1;
+    color: #0f172a;
+  }
+
+  .sg-pill-filter.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+  }
+
+.sg-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.35rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+  .sg-card:hover {
+    transform: translateY(-2px);
+    border-color: #cbd5e1;
+    box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.12);
+    color: inherit;
+  }
+
+.sg-icon-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  background-color: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.sg-card:hover .sg-icon-box {
+  background-color: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+}
+
+.sg-arrow {
+  color: #94a3b8;
+  font-size: 1.05rem;
+  transition: transform 0.16s ease, color 0.16s ease;
+}
+
+.sg-card:hover .sg-arrow {
+  transform: translateX(3px);
+  color: #0f172a;
+}
+
+.sg-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  margin-bottom: 0.85rem;
+}
+
+.sg-role-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #10b981;
 }

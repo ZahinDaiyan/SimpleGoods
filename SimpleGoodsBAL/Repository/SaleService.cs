@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using AutoMapper;
+using Microsoft.EntityFrameworkCore;
 using SimpleGoodsBAL.DTOs.Sales;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
@@ -8,17 +9,19 @@ namespace SimpleGoodsBAL.Repository
     public class SaleService : ISaleService
     {
         private readonly AppDbContext _context;
+        private readonly IMapper _mapper;
         private static readonly HashSet<string> AllowedStatuses = new(StringComparer.OrdinalIgnoreCase)
         {
             "Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"
         };
 
-        public SaleService(AppDbContext context)
+        public SaleService(AppDbContext context, IMapper mapper)
         {
             _context = context;
+            _mapper = mapper;
         }
 
-        public SaleResponseDto? CreateSale (CreateSaleDto dto)
+        public SaleResponseDto? CreateSale(CreateSaleDto dto)
         {
             if (dto.Items == null || dto.Items.Count == 0)
                 return null;
@@ -81,7 +84,7 @@ namespace SimpleGoodsBAL.Repository
             return GetSaleById(sale.SaleId);
         }
 
-        public List<SaleResponseDto> GetAllSales ()
+        public List<SaleResponseDto> GetAllSales()
         {
             var sales = _context.Sales
                 .AsNoTracking()
@@ -91,7 +94,7 @@ namespace SimpleGoodsBAL.Repository
                 .OrderByDescending(s => s.SaleDate)
                 .ToList();
 
-            return sales.Select(MapToResponseDto).ToList();
+            return _mapper.Map<List<SaleResponseDto>>(sales);
         }
 
         public List<SaleResponseDto> GetSalesByUser(int userId)
@@ -105,10 +108,10 @@ namespace SimpleGoodsBAL.Repository
                 .OrderByDescending(s => s.SaleDate)
                 .ToList();
 
-            return sales.Select(MapToResponseDto).ToList();
+            return _mapper.Map<List<SaleResponseDto>>(sales);
         }
 
-        public SaleResponseDto? GetSaleById (int saleId)
+        public SaleResponseDto? GetSaleById(int saleId)
         {
             var sale = _context.Sales
                 .AsNoTracking()
@@ -117,7 +120,7 @@ namespace SimpleGoodsBAL.Repository
                     .ThenInclude(si => si.Product)
                 .FirstOrDefault(s => s.SaleId == saleId);
 
-            return sale == null ? null : MapToResponseDto(sale);
+            return sale == null ? null : _mapper.Map<SaleResponseDto>(sale);
         }
 
         public bool UpdateStatus(int saleId, string newStatus)
@@ -133,7 +136,6 @@ namespace SimpleGoodsBAL.Repository
             if (sale == null)
                 return false;
 
-            // Normalize casing (e.g. "cancelled" -> "Cancelled")
             var normalizedStatus = AllowedStatuses.First(s => s.Equals(newStatus, StringComparison.OrdinalIgnoreCase));
 
             if (sale.Status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase) &&
@@ -142,7 +144,6 @@ namespace SimpleGoodsBAL.Repository
                 return false;
             }
 
-            // Restore stock if transitioning TO Cancelled
             if (!sale.Status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase) &&
                 normalizedStatus.Equals("Cancelled", StringComparison.OrdinalIgnoreCase))
             {
@@ -192,12 +193,6 @@ namespace SimpleGoodsBAL.Repository
                 .AsNoTracking()
                 .Where(p => p.IsActive && p.StockQuantity <= lowStockThreshold)
                 .OrderBy(p => p.StockQuantity)
-                .Select(p => new LowStockProductDto
-                {
-                    ProductId = p.ProductId,
-                    ProductName = p.Name,
-                    StockQuantity = p.StockQuantity
-                })
                 .ToList();
 
             var recentSalesEntities = _context.Sales
@@ -215,30 +210,8 @@ namespace SimpleGoodsBAL.Repository
                 TotalOrders = totalOrders,
                 OrdersByStatus = ordersByStatus,
                 TopSellingProducts = topSellingProducts,
-                LowStockProducts = lowStockProducts,
-                RecentSales = recentSalesEntities.Select(MapToResponseDto).ToList()
-            };
-        }
-
-        private static SaleResponseDto MapToResponseDto(Sale sale)
-        {
-            return new SaleResponseDto
-            {
-                SaleId = sale.SaleId,
-                UserId = sale.UserId,
-                CustomerName = sale.User?.UserName ?? "Unknown",
-                CustomerEmail = sale.User?.EmailAddress ?? string.Empty,
-                SaleDate = sale.SaleDate,
-                TotalAmount = sale.TotalAmount,
-                Status = sale.Status,
-                Items = sale.SaleItems.Select(si => new SaleItemResponseDto
-                {
-                    SaleItemId = si.SaleItemId,
-                    ProductId = si.ProductId,
-                    ProductName = si.Product?.Name ?? "Unknown",
-                    Quantity = si.Quantity,
-                    UnitPrice = si.UnitPrice
-                }).ToList()
+                LowStockProducts = _mapper.Map<List<LowStockProductDto>>(lowStockProducts),
+                RecentSales = _mapper.Map<List<SaleResponseDto>>(recentSalesEntities)
             };
         }
     }

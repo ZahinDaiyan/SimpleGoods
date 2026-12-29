@@ -1,4 +1,5 @@
-﻿using SimpleGoodsBAL.DTOs.Roles;
+﻿using AutoMapper;
+using SimpleGoodsBAL.DTOs.Roles;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
 
@@ -7,21 +8,18 @@ namespace SimpleGoodsBAL.Repository
     public class RoleService : IRoleService
     {
         private readonly AppDbContext _dbContext;
+        private readonly IMapper _mapper;
 
-        public RoleService(AppDbContext context)
+        public RoleService(AppDbContext context, IMapper mapper)
         {
             _dbContext = context;
+            _mapper = mapper;
         }
 
         public List<RoleDto> GetAllRoles()
         {
-            return _dbContext.Roles
-                .Select(x => new RoleDto
-                {
-                    RoleId = x.RoleId,
-                    RoleName = x.RoleName
-                })
-                .ToList();
+            var roles = _dbContext.Roles.ToList();
+            return _mapper.Map<List<RoleDto>>(roles);
         }
 
         public bool AssignRoleToUser(AssignRoleDto dto)
@@ -36,11 +34,8 @@ namespace SimpleGoodsBAL.Repository
             if (existingLink != null)
                 return true;
 
-            _dbContext.UserRoles.Add(new UserRole
-            {
-                UserId = dto.UserId,
-                RoleId = dto.RoleId
-            });
+            var userRole = _mapper.Map<UserRole>(dto);
+            _dbContext.UserRoles.Add(userRole);
             _dbContext.SaveChanges();
             return true;
         }

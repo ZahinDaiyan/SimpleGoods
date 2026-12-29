@@ -11,11 +11,13 @@ namespace SimpleGoodsView.Controllers
     {
         Uri baseAddress = new Uri("http://localhost:5252/api");
         private readonly HttpClient _httpClient;
+        private readonly IWebHostEnvironment _env;
 
-        public ProductsController(HttpClient client)
+        public ProductsController(HttpClient client, IWebHostEnvironment env)
         {
             _httpClient = client;
             _httpClient.BaseAddress = baseAddress;
+            _env = env;
         }
 
         private bool IsLoggedIn()
@@ -42,7 +44,39 @@ namespace SimpleGoodsView.Controllers
                 return new List<CategoryResponseDto>();
 
             var data = response.Content.ReadAsStringAsync().Result;
-            return JsonConvert.DeserializeObject<List<CategoryResponseDto>>(data) ?? new();
+            return JsonConvert.DeserializeObject<List<CategoryResponseDto>>(data) ?? new List<CategoryResponseDto>();
+        }
+
+        private string? SaveProductImage(IFormFile? file)
+        {
+            if (file == null || file.Length == 0)
+                return null;
+
+            var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+            var allowed = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
+            if (!allowed.Contains(ext))
+                return null;
+
+            var folder = Path.Combine(_env.WebRootPath, "images", "products");
+            Directory.CreateDirectory(folder);
+
+            var fileName = $"{Guid.NewGuid()}{ext}";
+            var fullPath = Path.Combine(folder, fileName);
+
+            using var stream = new FileStream(fullPath, FileMode.Create);
+            file.CopyTo(stream);
+
+            return $"/images/products/{fileName}";
+        }
+
+        private void DeleteProductImage(string? imageUrl)
+        {
+            if (string.IsNullOrWhiteSpace(imageUrl) || !imageUrl.StartsWith("/images/products/"))
+                return;
+
+            var filePath = Path.Combine(_env.WebRootPath, imageUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+            if (System.IO.File.Exists(filePath))
+                System.IO.File.Delete(filePath);
         }
 
         [HttpGet]
@@ -64,6 +98,25 @@ namespace SimpleGoodsView.Controllers
             }
 
             return View(products);
+        }
+
+        [HttpGet]
+        [Route("Details/{id:int}")]
+        public IActionResult Details(int id)
+        {
+            HttpResponseMessage response = _httpClient
+                .GetAsync($"{_httpClient.BaseAddress}/Products/{id}").Result;
+
+            if (!response.IsSuccessStatusCode)
+                return RedirectToAction("CustomerIndex", "Home");
+
+            var data = response.Content.ReadAsStringAsync().Result;
+            var product = JsonConvert.DeserializeObject<ProductResponseDto>(data);
+
+            if (product == null)
+                return RedirectToAction("CustomerIndex", "Home");
+
+            return View(product);
         }
 
         [HttpGet]
@@ -93,6 +146,10 @@ namespace SimpleGoodsView.Controllers
                 model.Categories = FetchCategories();
                 return View(model);
             }
+
+            var uploadedUrl = SaveProductImage(model.ImageFile);
+            if (uploadedUrl != null)
+                model.ImageUrl = uploadedUrl;
 
             var dto = new SaveProductDto
             {
@@ -161,6 +218,16 @@ namespace SimpleGoodsView.Controllers
                 return View(model);
             }
 
+            if (model.ImageFile != null && model.ImageFile.Length > 0)
+            {
+                var uploadedUrl = SaveProductImage(model.ImageFile);
+                if (uploadedUrl != null)
+                {
+                    DeleteProductImage(model.ImageUrl);
+                    model.ImageUrl = uploadedUrl;
+                }
+            }
+
             var dto = new SaveProductDto
             {
                 Name = model.Name,
@@ -191,7 +258,7 @@ namespace SimpleGoodsView.Controllers
                 return RedirectToAction("Login", "Account");
 
             _httpClient.DeleteAsync($"{_httpClient.BaseAddress}/Products/{id}").Wait();
-            return RedirectToAction("Index", "Product");
+            return RedirectToAction("Index", "Products");
         }
     }
 }

@@ -66,8 +66,6 @@ namespace SimpleGoodsView.Controllers
         [Route("Index")]
         public IActionResult Index()
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
 
             var model = new CartViewModel
             {
@@ -82,8 +80,6 @@ namespace SimpleGoodsView.Controllers
         [Route("Add")]
         public IActionResult Add(int productId, int quantity = 1)
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
 
             if (quantity < 1) quantity = 1;
 
@@ -136,8 +132,6 @@ namespace SimpleGoodsView.Controllers
         [Route("UpdateQuantity")]
         public IActionResult UpdateQuantity(int productId, int quantity)
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
 
             var cart = GetCartFromSession();
             var item = cart.FirstOrDefault(i => i.ProductId == productId);
@@ -162,8 +156,6 @@ namespace SimpleGoodsView.Controllers
         [Route("Remove")]
         public IActionResult Remove(int productId)
         {
-            if (!IsLoggedIn())
-                return RedirectToAction("Login", "Account");
 
             var cart = GetCartFromSession();
             var item = cart.FirstOrDefault(i => i.ProductId == productId);
@@ -182,7 +174,10 @@ namespace SimpleGoodsView.Controllers
         public IActionResult Checkout()
         {
             if (!IsLoggedIn())
+            {
+                TempData["Error"] = "Please log in to complete your order.";
                 return RedirectToAction("Login", "Account");
+            }
 
             var userId = HttpContext.Session.GetInt32("UserId");
             if (!userId.HasValue)

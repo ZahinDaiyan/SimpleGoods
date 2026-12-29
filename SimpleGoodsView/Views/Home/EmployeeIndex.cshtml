@@ -11,42 +11,44 @@
 <section class="py-4">
   <div class="container">
     <div class="mb-4">
-      <h2 class="fw-bold mb-1">SimpleGoods</h2>
-      <p class="text-muted mb-0">
-        @if (isEmployee)
-        {
-          <span>Logged in as <strong>Employee</strong>.</span>
-        }
-        else if (isAdmin)
-        {
-          <span>Logged in as <strong>Admin</strong> (Employee view).</span>
-        }
-      </p>
+      <div class="sg-role-pill">
+        <span class="sg-role-dot"></span>
+        @(isEmployee ? "Employee Workspace" : isAdmin ? "Admin (Employee View)" : "Workspace")
+      </div>
+      <h1 class="sg-title">SimpleGoods Operations</h1>
+      <p class="sg-subtitle">Manage product inventory and keep incoming customer orders moving.</p>
     </div>
 
+    <div class="sg-section-label">Operations</div>
     <div class="row g-3">
       <div class="col-md-6">
-        <a asp-controller="Products" asp-action="Index" class="card border-0 shadow-sm rounded-4 p-4 text-decoration-none text-dark h-100">
-          <i class="bi bi-box-seam text-info fs-2 mb-2"></i>
-          <h5 class="fw-bold mb-1">Manage Products</h5>
-          <p class="text-muted small mb-0">View inventory, add new products, edit details, and assign categories.</p>
+        <a asp-controller="Products" asp-action="Index" class="sg-card">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="sg-icon-box"><i class="bi bi-box-seam"></i></span>
+            <i class="bi bi-arrow-right sg-arrow"></i>
+          </div>
+          <h5 class="fw-semibold mb-1" style="color: #0f172a;">Manage Products</h5>
+          <p class="text-secondary small mb-0">View inventory, add new products, edit details, and assign categories.</p>
         </a>
       </div>
 
       <div class="col-md-6">
-        <a asp-controller="Sales" asp-action="Manage" class="card border-0 shadow-sm rounded-4 p-4 text-decoration-none text-dark h-100">
-          <i class="bi bi-receipt-cutoff text-success fs-2 mb-2"></i>
-          <h5 class="fw-bold mb-1">Manage Orders</h5>
-          <p class="text-muted small mb-0">View incoming customer orders and update order status.</p>
+        <a asp-controller="Sales" asp-action="Manage" class="sg-card">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <span class="sg-icon-box"><i class="bi bi-receipt-cutoff"></i></span>
+            <i class="bi bi-arrow-right sg-arrow"></i>
+          </div>
+          <h5 class="fw-semibold mb-1" style="color: #0f172a;">Manage Orders</h5>
+          <p class="text-secondary small mb-0">View incoming customer orders and update order status.</p>
         </a>
       </div>
     </div>
 
-    <div class="mt-4 d-flex gap-2">
-      <a asp-controller="Products" asp-action="Create" class="btn btn-primary rounded-3 px-4">
+    <div class="mt-4 d-flex flex-wrap gap-2">
+      <a asp-controller="Products" asp-action="Create" class="btn sg-btn-dark">
         <i class="bi bi-plus-lg me-1"></i> Add Product
       </a>
-      <a asp-controller="Sales" asp-action="Manage" class="btn btn-outline-primary rounded-3 px-4">
+      <a asp-controller="Sales" asp-action="Manage" class="btn sg-btn-ghost">
         <i class="bi bi-list-check me-1"></i> View Orders
       </a>
     </div>

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using AutoMapper;
 using SimpleGoodsBAL.DTOs.Categories;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
@@ -8,73 +8,48 @@ namespace SimpleGoodsBAL.Repository
     public class CategoryService : ICategoryService
     {
         private readonly AppDbContext _context;
+        private readonly IMapper _mapper;
 
-        public CategoryService(AppDbContext context)
+        public CategoryService(AppDbContext context, IMapper mapper)
         {
             _context = context;
+            _mapper = mapper;
         }
 
         public List<CategoryResponseDto> GetAll()
         {
-            return _context.Categories
-                .AsNoTracking()
+            var categories = _context.Categories
                 .Where(c => c.IsActive)
-                .Select(c => new CategoryResponseDto
-                {
-                    CategoryId = c.CategoryId,
-                    Name = c.Name,
-                    Description = c.Description,
-                    IsActive = c.IsActive
-                })
                 .ToList();
+
+            return _mapper.Map<List<CategoryResponseDto>>(categories);
         }
 
         public CategoryResponseDto? GetById(int id)
         {
-            return _context.Categories
-                .AsNoTracking()
-                .Where(c => c.CategoryId == id)
-                .Select(c => new CategoryResponseDto
-                {
-                    CategoryId = c.CategoryId,
-                    Name = c.Name,
-                    Description = c.Description,
-                    IsActive = c.IsActive
-                })
-                .FirstOrDefault();
+            var category = _context.Categories
+                .FirstOrDefault(c => c.CategoryId == id);
+
+            return category == null ? null : _mapper.Map<CategoryResponseDto>(category);
         }
 
         public CategoryResponseDto Create(SaveCategoryDto dto)
         {
-            var category = new Category
-            {
-                Name = dto.Name,
-                Description = dto.Description,
-                IsActive = dto.IsActive
-            };
+            var category = _mapper.Map<Category>(dto);
 
             _context.Categories.Add(category);
             _context.SaveChanges();
 
-            return new CategoryResponseDto
-            {
-                CategoryId = category.CategoryId,
-                Name = category.Name,
-                Description = category.Description,
-                IsActive = category.IsActive
-            };
+            return _mapper.Map<CategoryResponseDto>(category);
         }
 
         public bool Update(int id, SaveCategoryDto dto)
         {
-            var category = _context.Categories.Find(id);
+            var category = _context.Categories.FirstOrDefault(c => c.CategoryId == id);
             if (category == null)
                 return false;
 
-            category.Name = dto.Name;
-            category.Description = dto.Description;
-            category.IsActive = dto.IsActive;
-
+            _mapper.Map(dto, category);
             _context.SaveChanges();
             return true;
         }

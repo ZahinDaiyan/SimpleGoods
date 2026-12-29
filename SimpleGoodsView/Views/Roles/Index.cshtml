@@ -2,76 +2,67 @@
   ViewData["Title"] = "Manage User Roles";
 }
 
-<div class="container py-4">
-
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold text-primary mb-0">
-      <i class="bi bi-shield-lock"></i> User Roles
-    </h2>
-  </div>
-
-  @if (TempData["Error"] != null)
-  {
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-      @TempData["Error"]
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+<section class="py-4">
+  <div class="container" style="max-width: 560px;">
+    <div class="mb-4">
+      <div class="sg-role-pill">
+        <span class="sg-role-dot"></span>
+        Access Control
+      </div>
+      <h2 class="sg-title mb-1" style="font-size: 1.65rem;">Manage User Roles</h2>
+      <p class="sg-subtitle">Assign Admin, Employee, or Customer permissions to an account.</p>
     </div>
-  }
 
-  @if (TempData["Success"] != null)
-  {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-      @TempData["Success"]
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-  }
+    @if (TempData["Error"] != null)
+    {
+      <div class="alert alert-danger alert-dismissible fade show rounded-3 small" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    }
 
-  <div class="row justify-content-center">
+    @if (TempData["Success"] != null)
+    {
+      <div class="alert alert-success alert-dismissible fade show rounded-3 small" role="alert">
+        <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    }
 
-    <div class="col-md-7 col-lg-6">
-
-      <div class="card shadow-sm border-0">
-
-        <div class="card-header bg-success text-white py-3">
-          <h5 class="mb-0">
-            <i class="bi bi-person-check"></i> Assign Role to User
-          </h5>
-        </div>
-
-        <div class="card-body p-4">
-
-          <form asp-action="AssignRole" method="post">
-
-            <div class="mb-3">
-              <label class="form-label fw-semibold">User ID</label>
-              <input type="number"
-                     name="UserId"
-                     class="form-control"
-                     placeholder="Enter User ID"
-                     min="1"
-                     required />
-            </div>
-
-            <div class="mb-4">
-              <label class="form-label fw-semibold">Select Role</label>
-              <select name="RoleId" class="form-select" required>
-                <option value="" selected disabled>-- Select a Role --</option>
-                <option value="1">Admin</option>
-                <option value="2">Employee</option>
-                <option value="3">Customer</option>
-              </select>
-            </div>
-
-            <button type="submit" class="btn btn-success w-100">
-              <i class="bi bi-plus-circle"></i> Assign Role
-            </button>
-
-          </form>
-
+    <div class="sg-panel p-4 p-md-5">
+      <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom" style="border-color: #f1f5f9 !important;">
+        <span class="sg-icon-box"><i class="bi bi-shield-lock"></i></span>
+        <div>
+          <h5 class="fw-semibold mb-0" style="color: #0f172a; font-size: 1.02rem;">Assign Role to User</h5>
+          <p class="text-secondary small mb-0">Enter the target user ID and select a role.</p>
         </div>
       </div>
 
-    </div>
+      <form asp-action="AssignRole" method="post">
+        <div class="mb-3">
+          <label class="form-label fw-medium small text-secondary">User ID</label>
+          <input type="number"
+                 name="UserId"
+                 class="form-control rounded-3"
+                 placeholder="Enter User ID"
+                 min="1"
+                 required />
+        </div>
 
+        <div class="mb-4">
+          <label class="form-label fw-medium small text-secondary">Select Role</label>
+          <select name="RoleId" class="form-select rounded-3" required>
+            <option value="" selected disabled>-- Select a Role --</option>
+            <option value="1">Admin</option>
+            <option value="2">Employee</option>
+            <option value="3">Customer</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn sg-btn-dark w-100 py-2">
+          <i class="bi bi-plus-circle me-1"></i> Assign Role
+        </button>
+      </form>
+    </div>
   </div>
-</div>
+</section>

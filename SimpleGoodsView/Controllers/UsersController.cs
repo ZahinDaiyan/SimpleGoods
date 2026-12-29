@@ -45,7 +45,8 @@ namespace SimpleGoodsView.Controllers
             }
             else
             {
-                TempData["Error"] = "Could not load users.";
+                var errorBody = response.Content.ReadAsStringAsync().Result;
+                TempData["Error"] = $"Could not load users. ({(int)response.StatusCode} {response.ReasonPhrase}): {errorBody}";
             }
 
             return View(users);

@@ -1,40 +1,33 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SimpleGoodsBAL.DTOs.Auth;
 using SimpleGoodsBAL.DTOs.Users;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SimpleGoodsBAL.Repository
 {
     public class UserService : IUserService
     {
         private readonly AppDbContext _dbContext;
+        private readonly IMapper _mapper;
         private readonly PasswordHasher<User> _passwordHasher = new PasswordHasher<User>();
 
-        public UserService(AppDbContext context)
+        public UserService(AppDbContext context, IMapper mapper)
         {
             _dbContext = context;
+            _mapper = mapper;
         }
 
         public List<UserResponseDto> GetAllUsers()
         {
-            return _dbContext.Users
+            var users = _dbContext.Users
                 .Include(u => u.UserRoles)
                     .ThenInclude(ur => ur.Role)
-                .Select(u => new UserResponseDto
-                {
-                    UserId = u.UserId,
-                    UserName = u.UserName,
-                    EmailAddress = u.EmailAddress,
-                    Roles = u.UserRoles.Select(ur => ur.Role.RoleName).ToList()
-                })
                 .ToList();
+
+            return _mapper.Map<List<UserResponseDto>>(users);
         }
 
         public UserResponseDto? GetUserById(int id)
@@ -44,16 +37,7 @@ namespace SimpleGoodsBAL.Repository
                     .ThenInclude(ur => ur.Role)
                 .FirstOrDefault(u => u.UserId == id);
 
-            if (user == null)
-                return null;
-
-            return new UserResponseDto
-            {
-                UserId = user.UserId,
-                UserName = user.UserName,
-                EmailAddress = user.EmailAddress,
-                Roles = user.UserRoles.Select(ur => ur.Role.RoleName).ToList()
-            };
+            return user == null ? null : _mapper.Map<UserResponseDto>(user);
         }
 
         public bool UpdateProfile(int userId, EditUserDto dto)
@@ -67,8 +51,7 @@ namespace SimpleGoodsBAL.Repository
             if (emailTaken)
                 return false;
 
-            user.UserName = dto.UserName;
-            user.EmailAddress = dto.EmailAddress;
+            _mapper.Map(dto, user);
             _dbContext.SaveChanges();
             return true;
         }
@@ -87,6 +70,5 @@ namespace SimpleGoodsBAL.Repository
             _dbContext.SaveChanges();
             return true;
         }
-        
     }
 }

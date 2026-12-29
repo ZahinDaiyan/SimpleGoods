@@ -4,21 +4,23 @@
   ViewData["Title"] = "Register";
 }
 
-<div class="container d-flex justify-content-center align-items-center min-vh-100 py-4">
-  <div class="card shadow-lg border-0 rounded-4" style="width: 100%; max-width: 450px;">
-
-    <div class="card-body p-4 p-md-5">
+<section class="py-5">
+  <div class="container d-flex justify-content-center align-items-center" style="min-height: 68vh;">
+    <div class="sg-panel p-4 p-md-5" style="width: 100%; max-width: 450px;">
 
       <!-- Header -->
       <div class="text-center mb-4">
-        <h2 class="fw-bold text-primary">Create Account</h2>
-        <p class="text-muted">Join SimpleGoods today!</p>
+        <div class="sg-icon-box mx-auto mb-3" style="width: 46px; height: 46px;">
+          <i class="bi bi-person-plus"></i>
+        </div>
+        <h2 class="sg-title mb-1" style="font-size: 1.55rem;">Create account</h2>
+        <p class="sg-subtitle">Join SimpleGoods in seconds</p>
       </div>
 
       <!-- Error Message -->
       @if (ViewBag.Error != null)
       {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 small" role="alert">
           <i class="bi bi-exclamation-circle me-2"></i>
           @ViewBag.Error
           <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -30,69 +32,56 @@
 
         <!-- Username -->
         <div class="mb-3">
-          <label asp-for="UserName" class="form-label fw-semibold">
+          <label asp-for="UserName" class="form-label fw-medium small text-secondary">
             Username
           </label>
-
-          <div class="input-group">
-            <span class="input-group-text bg-light">
+          <div class="input-group sg-input-group">
+            <span class="input-group-text">
               <i class="bi bi-person"></i>
             </span>
-
             <input asp-for="UserName"
                    class="form-control"
                    placeholder="Enter your username" />
           </div>
-
-          <span asp-validation-for="UserName"
-                class="text-danger small"></span>
+          <span asp-validation-for="UserName" class="text-danger small"></span>
         </div>
 
         <!-- Email -->
         <div class="mb-3">
-          <label asp-for="EmailAddress" class="form-label fw-semibold">
+          <label asp-for="EmailAddress" class="form-label fw-medium small text-secondary">
             Email Address
           </label>
-
-          <div class="input-group">
-            <span class="input-group-text bg-light">
+          <div class="input-group sg-input-group">
+            <span class="input-group-text">
               <i class="bi bi-envelope"></i>
             </span>
-
             <input asp-for="EmailAddress"
                    class="form-control"
-                   placeholder="Enter your email" />
+                   placeholder="you@example.com" />
           </div>
-
-          <span asp-validation-for="EmailAddress"
-                class="text-danger small"></span>
+          <span asp-validation-for="EmailAddress" class="text-danger small"></span>
         </div>
 
         <!-- Password -->
         <div class="mb-4">
-          <label asp-for="Password" class="form-label fw-semibold">
+          <label asp-for="Password" class="form-label fw-medium small text-secondary">
             Password
           </label>
-
-          <div class="input-group">
-            <span class="input-group-text bg-light">
+          <div class="input-group sg-input-group">
+            <span class="input-group-text">
               <i class="bi bi-lock"></i>
             </span>
-
             <input asp-for="Password"
                    type="password"
                    class="form-control"
                    placeholder="Create a password" />
           </div>
-
-          <span asp-validation-for="Password"
-                class="text-danger small"></span>
+          <span asp-validation-for="Password" class="text-danger small"></span>
         </div>
 
         <!-- Submit Button -->
         <div class="d-grid">
-          <button type="submit"
-                  class="btn btn-primary btn-lg rounded-3">
+          <button type="submit" class="btn sg-btn-dark py-2">
             <i class="bi bi-person-plus me-2"></i>
             Create Account
           </button>
@@ -100,21 +89,16 @@
 
       </form>
 
-      <hr class="my-4" />
-
-      <!-- Login Link -->
-      <div class="text-center">
-        <span class="text-muted">Already have an account?</span>
-
-        <a asp-action="Login"
-           class="text-primary fw-bold text-decoration-none">
-          Log in
+      <div class="text-center mt-4 pt-3 border-top">
+        <span class="text-muted small">Already have an account?</span>
+        <a asp-action="Login" class="fw-semibold small text-decoration-none ms-1" style="color: #0f172a;">
+          Sign in
         </a>
       </div>
 
     </div>
   </div>
-</div>
+</section>
 
 @section Scripts {
   <partial name="_ValidationScriptsPartial" />

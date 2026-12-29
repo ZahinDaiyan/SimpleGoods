@@ -1,4 +1,5 @@
-﻿using SimpleGoodsBAL.DTOs.Categories;
+﻿using Microsoft.AspNetCore.Http;
+using SimpleGoodsBAL.DTOs.Categories;
 using System.ComponentModel.DataAnnotations;
 
 namespace SimpleGoodsView.Models
@@ -16,6 +17,8 @@ namespace SimpleGoodsView.Models
 
         [MaxLength(300)]
         public string? ImageUrl { get; set; }
+
+        public IFormFile? ImageFile { get; set; }
 
         [Required]
         [Range(0.01, double.MaxValue, ErrorMessage = "Price must be greater than 0.")]

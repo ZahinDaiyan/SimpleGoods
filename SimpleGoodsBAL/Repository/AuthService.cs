@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SimpleGoodsBAL.DTOs.Auth;
 using SimpleGoodsDAL.Data;
@@ -9,28 +10,27 @@ namespace SimpleGoodsBAL.Repository
     public class AuthService : IAuthService
     {
         private readonly AppDbContext _dbContext;
-        private readonly PasswordHasher<User> _passwordHasher = new PasswordHasher<User>();
+        private readonly PasswordHasher<User> _passwordHasher;
+        private readonly IMapper _mapper;
 
-        public AuthService(AppDbContext context)
+        public AuthService(AppDbContext context, PasswordHasher<User> passwordHasher, IMapper mapper)
         {
             _dbContext = context;
+            _passwordHasher = passwordHasher;
+            _mapper = mapper;
         }
 
         public UserResponseDto? Register(RegisterUserDto dto)
         {
-            var data= _dbContext.Users.FirstOrDefault(x => x.EmailAddress == dto.EmailAddress);
-            if ( data != null)
+            var data = _dbContext.Users.FirstOrDefault(x => x.EmailAddress == dto.EmailAddress);
+            if (data != null)
                 return null;
 
             var role = _dbContext.Roles.FirstOrDefault(x => x.RoleName == "Customer");
-            if ( role == null )
+            if (role == null)
                 return null;
 
-            var user = new User
-            {
-                UserName = dto.UserName,
-                EmailAddress = dto.EmailAddress
-            };
+            var user = _mapper.Map<User>(dto);
             user.Password = _passwordHasher.HashPassword(user, dto.Password);
 
             _dbContext.Users.Add(user);
@@ -45,13 +45,9 @@ namespace SimpleGoodsBAL.Repository
             _dbContext.Add(userRole);
             _dbContext.SaveChanges();
 
-            return new UserResponseDto
-            {
-                UserId = user.UserId,
-                UserName = user.UserName,
-                EmailAddress = user.EmailAddress,
-                Roles = new List<string> { role.RoleName }
-            };
+            var response = _mapper.Map<UserResponseDto>(user);
+            response.Roles = new List<string> { role.RoleName };
+            return response;
         }
 
         public UserResponseDto? Login(LoginDto dto)
@@ -68,18 +64,7 @@ namespace SimpleGoodsBAL.Repository
             if (check == PasswordVerificationResult.Failed)
                 return null;
 
-            var roles = user.UserRoles
-                .Where(x => x.Role != null)
-                .Select(x => x.Role.RoleName)
-                .ToList();
-
-            return new UserResponseDto
-            {
-                UserId = user.UserId,
-                UserName = user.UserName,
-                EmailAddress = user.EmailAddress,
-                Roles = roles
-            };
+            return _mapper.Map<UserResponseDto>(user);
         }
     }
 }
