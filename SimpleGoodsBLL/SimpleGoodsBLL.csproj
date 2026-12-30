@@ -11,11 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SimpleGoodsDAL\SimpleGoodsDAL.csproj" />
+    <PackageReference Include="AutoMapper" Version="17.0.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" Version="14.0.0" />
+    <ProjectReference Include="..\SimpleGoodsDAL\SimpleGoodsDAL.csproj" />
   </ItemGroup>
 
 </Project>
