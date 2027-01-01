@@ -1,7 +1,7 @@
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using SimpleGoodsBLL.DTOs.Roles;
+using SimpleGoodsDTOs.Roles;
 using SimpleGoodsView.Attributes;
 using SimpleGoodsView.Models;
 

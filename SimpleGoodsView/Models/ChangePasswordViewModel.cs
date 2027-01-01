@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using SimpleGoodsDAL.Attributes;
+using System.ComponentModel.DataAnnotations;
+using SimpleGoodsDTOs.Attributes;
 
 namespace SimpleGoodsView.Models
 {

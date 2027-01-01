@@ -1,5 +1,5 @@
 using AutoMapper;
-using SimpleGoodsBLL.DTOs.Categories;
+using SimpleGoodsDTOs.Categories;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
 

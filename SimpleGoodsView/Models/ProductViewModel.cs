@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Http;
-using SimpleGoodsBLL.DTOs.Categories;
+using SimpleGoodsDTOs.Categories;
 using SimpleGoodsView.Attributes;
 using System.ComponentModel.DataAnnotations;
 

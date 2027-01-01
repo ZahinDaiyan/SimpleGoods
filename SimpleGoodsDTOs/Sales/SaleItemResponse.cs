@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SimpleGoodsBLL.DTOs.Sales
+namespace SimpleGoodsDTOs.Sales
 {
     public class SaleItemResponseDto
     {

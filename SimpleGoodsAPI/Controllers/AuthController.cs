@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using SimpleGoodsBLL.DTOs.Auth;
+using SimpleGoodsDTOs.Auth;
 using SimpleGoodsBLL.Repository;
 
 namespace SimpleGoodsAPI.Controllers

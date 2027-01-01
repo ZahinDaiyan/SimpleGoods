@@ -1,4 +1,4 @@
-using SimpleGoodsBLL.DTOs.Roles;
+using SimpleGoodsDTOs.Roles;
 
 namespace SimpleGoodsBLL.Repository
 {

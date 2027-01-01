@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace SimpleGoodsBLL.DTOs.Categories
+namespace SimpleGoodsDTOs.Categories
 {
     public class SaveCategoryDto
     {

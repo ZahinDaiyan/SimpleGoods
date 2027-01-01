@@ -1,4 +1,4 @@
-using SimpleGoodsBLL.DTOs.Sales;
+using SimpleGoodsDTOs.Sales;
 
 namespace SimpleGoodsBLL.Repository
 {

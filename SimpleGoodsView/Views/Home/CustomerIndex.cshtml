@@ -1,4 +1,4 @@
-@model List<SimpleGoodsBLL.DTOs.Products.ProductResponseDto>
+@model List<SimpleGoodsDTOs.Products.ProductResponseDto>
 @using System.Globalization
 @using Newtonsoft.Json
 @using SimpleGoodsView.Models
@@ -6,7 +6,7 @@
 @{
   ViewData["Title"] = "Catalog";
 
-  var categories = ViewBag.Categories as List<SimpleGoodsBLL.DTOs.Categories.CategoryResponseDto> ?? new();
+  var categories = ViewBag.Categories as List<SimpleGoodsDTOs.Categories.CategoryResponseDto> ?? new();
   int? selectedCategoryId = ViewBag.SelectedCategoryId as int?;
   var selectedCategoryName = selectedCategoryId.HasValue
       ? categories.FirstOrDefault(c => c.CategoryId == selectedCategoryId.Value)?.Name

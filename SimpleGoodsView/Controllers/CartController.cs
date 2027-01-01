@@ -2,8 +2,8 @@ using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using SimpleGoodsBLL.DTOs.Products;
-using SimpleGoodsBLL.DTOs.Sales;
+using SimpleGoodsDTOs.Products;
+using SimpleGoodsDTOs.Sales;
 using SimpleGoodsView.Attributes;
 using SimpleGoodsView.Models;
 

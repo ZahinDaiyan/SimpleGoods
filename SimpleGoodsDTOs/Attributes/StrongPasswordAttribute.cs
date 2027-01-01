@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SimpleGoodsDAL.Attributes
+namespace SimpleGoodsDTOs.Attributes
 {
     [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Parameter, AllowMultiple = false)]
     public class StrongPasswordAttribute : ValidationAttribute

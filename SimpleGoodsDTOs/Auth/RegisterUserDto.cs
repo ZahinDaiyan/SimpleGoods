@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.ComponentModel.DataAnnotations;
-using SimpleGoodsDAL.Attributes;
+using SimpleGoodsDTOs.Attributes;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace SimpleGoodsBLL.DTOs.Auth
+namespace SimpleGoodsDTOs.Auth
 {
     public class RegisterUserDto
     {

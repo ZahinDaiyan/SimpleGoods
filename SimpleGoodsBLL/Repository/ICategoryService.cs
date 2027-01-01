@@ -1,4 +1,4 @@
-using SimpleGoodsBLL.DTOs.Categories;
+using SimpleGoodsDTOs.Categories;
 
 namespace SimpleGoodsBLL.Repository
 {

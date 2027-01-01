@@ -1,10 +1,10 @@
 using AutoMapper;
-using SimpleGoodsBLL.DTOs.Auth;
-using SimpleGoodsBLL.DTOs.Categories;
-using SimpleGoodsBLL.DTOs.Products;
-using SimpleGoodsBLL.DTOs.Roles;
-using SimpleGoodsBLL.DTOs.Sales;
-using SimpleGoodsBLL.DTOs.Users;
+using SimpleGoodsDTOs.Auth;
+using SimpleGoodsDTOs.Categories;
+using SimpleGoodsDTOs.Products;
+using SimpleGoodsDTOs.Roles;
+using SimpleGoodsDTOs.Sales;
+using SimpleGoodsDTOs.Users;
 using SimpleGoodsDAL.Models;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 

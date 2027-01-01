@@ -1,8 +1,8 @@
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using SimpleGoodsBLL.DTOs.Categories;
-using SimpleGoodsBLL.DTOs.Products;
+using SimpleGoodsDTOs.Categories;
+using SimpleGoodsDTOs.Products;
 using SimpleGoodsView.Attributes;
 using SimpleGoodsView.Models;
 

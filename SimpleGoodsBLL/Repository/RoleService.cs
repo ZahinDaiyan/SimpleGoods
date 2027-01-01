@@ -1,5 +1,5 @@
 using AutoMapper;
-using SimpleGoodsBLL.DTOs.Roles;
+using SimpleGoodsDTOs.Roles;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
 

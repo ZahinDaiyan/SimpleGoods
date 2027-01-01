@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using SimpleGoodsAPI.Attributes;
-using SimpleGoodsBLL.DTOs.Roles;
+using SimpleGoodsDTOs.Roles;
 using SimpleGoodsBLL.Repository;
 
 namespace SimpleGoodsAPI.Controllers

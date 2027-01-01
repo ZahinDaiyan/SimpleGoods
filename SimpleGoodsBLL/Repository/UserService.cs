@@ -1,8 +1,8 @@
 using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using SimpleGoodsBLL.DTOs.Auth;
-using SimpleGoodsBLL.DTOs.Users;
+using SimpleGoodsDTOs.Auth;
+using SimpleGoodsDTOs.Users;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
 

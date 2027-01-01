@@ -1,6 +1,6 @@
 using AutoMapper;
 using Microsoft.EntityFrameworkCore;
-using SimpleGoodsBLL.DTOs.Products;
+using SimpleGoodsDTOs.Products;
 using SimpleGoodsDAL.Data;
 using SimpleGoodsDAL.Models;
 

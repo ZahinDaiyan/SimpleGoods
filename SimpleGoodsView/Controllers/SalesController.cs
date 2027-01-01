@@ -3,7 +3,7 @@ using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using SimpleGoodsBLL.DTOs.Sales;
+using SimpleGoodsDTOs.Sales;
 using SimpleGoodsView.Attributes;
 using SimpleGoodsView.Models;
 

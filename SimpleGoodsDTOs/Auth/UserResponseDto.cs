@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace SimpleGoodsBLL.DTOs.Auth
+namespace SimpleGoodsDTOs.Auth
 {
     public class UserResponseDto
     {

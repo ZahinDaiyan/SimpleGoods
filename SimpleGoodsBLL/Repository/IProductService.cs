@@ -1,4 +1,4 @@
-using SimpleGoodsBLL.DTOs.Products;
+using SimpleGoodsDTOs.Products;
 
 namespace SimpleGoodsBLL.Repository
 {

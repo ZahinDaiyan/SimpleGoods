@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.ComponentModel.DataAnnotations;
 
-namespace SimpleGoodsBLL.DTOs.Categories
+namespace SimpleGoodsDTOs.Categories
 {
     public class CategoryResponseDto
     {

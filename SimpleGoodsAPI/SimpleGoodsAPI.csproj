@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\SimpleGoodsBLL\SimpleGoodsBLL.csproj" />
     <ProjectReference Include="..\SimpleGoodsDAL\SimpleGoodsDAL.csproj" />
+    <ProjectReference Include="..\SimpleGoodsDTOs\SimpleGoodsDTOs.csproj" />
   </ItemGroup>
 
 </Project>

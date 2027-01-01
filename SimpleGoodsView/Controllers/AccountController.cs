@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
-using SimpleGoodsBLL.DTOs.Auth;
+using SimpleGoodsDTOs.Auth;
 using SimpleGoodsView.Attributes;
 using SimpleGoodsView.Models;
 using System.Net.Http.Headers;

@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SimpleGoodsDAL\SimpleGoodsDAL.csproj" />
+    <ProjectReference Include="..\SimpleGoodsDTOs\SimpleGoodsDTOs.csproj" />
   </ItemGroup>
 
 </Project>

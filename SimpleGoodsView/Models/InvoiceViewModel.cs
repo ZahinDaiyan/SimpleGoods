@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using SimpleGoodsBLL.DTOs.Sales;
+using SimpleGoodsDTOs.Sales;
 
 namespace SimpleGoodsView.Models
 {

@@ -1,5 +1,5 @@
-using SimpleGoodsBLL.DTOs.Auth;
-using SimpleGoodsBLL.DTOs.Users;
+using SimpleGoodsDTOs.Auth;
+using SimpleGoodsDTOs.Users;
 using System;
 using System.Collections.Generic;
 using System.Linq;
